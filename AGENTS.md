@@ -141,9 +141,12 @@ merged in Spotnick2/Buffy#90). In short:
 So a Druid rule is changed in Buffy first, and a fix found here is filed on Buffy or made there
 first. Wildly picks it up through its own pin, in its own PR.
 
-**Until Spotnick2/Wildly#75 lands**, `Wildly.lua` still holds its own copy of the Druid rules (it
-matches Buffy's `Classes/Druid.lua` line for line). A change to it goes to Buffy too, as its own
-Buffy PR. After #75, `Family/` is a byte-for-byte copy of Buffy's at the commit `family.pin`
+**Until Spotnick2/Wildly#75 lands**, Wildly's Druid rules are its own implementation, in
+`Wildly.lua` and `WildlyConfig.lua`, and not a copy of Buffy's recipe
+([`Family/Druid.lua`](https://github.com/Spotnick2/Buffy/blob/main/Family/Druid.lua)). The two
+differ in where things live: Wildly resolves the Thorns mode in `WildlyConfig.lua`, while Buffy's
+recipe brings its own normalizer. A Druid behaviour change goes to both: the Wildly fix here, and
+the same behaviour in Buffy's recipe, as its own Buffy PR. After #75, `Family/` is a byte-for-byte copy of Buffy's at the commit `family.pin`
 names, checked by CI: never edit it here. The adapter maps `WildlyDB`'s existing keys onto what
 the recipe reads, and seeds only the keys `WildlyDB` already stores.
 
