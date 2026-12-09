@@ -101,7 +101,8 @@ World of Warcraft/_forever_/Interface/AddOns/Wildly/
 tracking and targeting. Thorns includes tracked pets in Everyone mode.
 
 Wildly uses single-target Mark of the Wild until you learn Gift of the Wild. It learns buff
-durations from live auras and relearns them when the client build changes. In the default Thorns
+durations from live auras and keeps them until the game's Interface version changes, not at every
+client build. In the default Thorns
 mode, if no group member has a tank role or raid main-tank assignment, Wildly tracks Thorns on you.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
