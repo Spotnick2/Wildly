@@ -82,7 +82,7 @@ this section is deleted. Update this section as slices land, and delete it when 
   how buffs are read, targeted or drawn belongs in the library, not here.
 - `tests/` — Lua 5.1 unit tests, no game client. See `tests/README.md`.
 - `Tools/deploy.ps1` — deploy to the local Forever AddOns folder, both libraries included
-  (LibGlass by its own `Tools/deploy.ps1`, first).
+  (LibGlass by its own `Tools/deploy.ps1`, first), each at its `.pkgmeta` pin by default.
 - `.github/workflows/package-check.yml` — tests against the pinned libraries, a dry-run package,
   and a check that the zip is exactly the addon and both libraries at their pins. On a tag it then
   publishes that zip as a GitHub Release and on Wago Addons (see Releasing).
@@ -99,9 +99,16 @@ own externals), so Wildly declares both. Neither is ever committed here — `Lib
   library release, and goes back to a tag before Wildly releases. **No comment on a value line**:
   the packager's YAML reader keeps it as part of the ref.
 - **Development:** check both out **next to this repository**, as `../LibGlass` and
-  `../LibGroupBuffs`. `tests/run.ps1` and `Tools/deploy.ps1` read them from there (or from
-  `-LibGlass` / `$env:LIBGLASS` and `-Library`; `tests/run.ps1` also reads `$env:LIBGROUPBUFFS`), warn when a checkout is not at its `.pkgmeta` pin
-  (`tests/pins.ps1`), and fail loudly if one is missing. There is no vendored fallback.
+  `../LibGroupBuffs`. `tests/run.ps1` reads them from there (or from `-LibGlass` /
+  `$env:LIBGLASS` and `-Library` / `$env:LIBGROUPBUFFS`), warns when a checkout is not at its
+  `.pkgmeta` pin (`tests/pins.ps1`), and fails loudly if one is missing. There is no vendored
+  fallback.
+- **Deploy:** `Tools/deploy.ps1` takes each library **at its `.pkgmeta` pin** by default, a clean
+  cached copy from the shared `Use-LibAt.ps1`, never the sibling checkout, which another session
+  may have left on any branch (#74). A `$env:LIBGLASS` / `$env:LIBGROUPBUFFS` already set wins
+  (`Use-LibAt.ps1 -Lib LibGlass -PR <n> -Deploy`), and so do `-LibGlass` / `-Library`. If a pin
+  can't be resolved, nothing is deployed. `-SiblingLibs` deploys the sibling checkouts (or those
+  variables), for trying library work in game; a checkout off its pin is then a warning.
 - **CI** fetches each at its pin with `tests/fetch_external.sh`, not the libraries' `main`.
 
 Every reader of a pin asks for it **by path**, through `tests/pkgmeta.lua`: with two externals the
@@ -477,9 +484,12 @@ error): Actions → Package check → Run workflow **from `main`**, with the tag
 them. If another tag points at the same commit (an alpha promoted without a code change), `check`
 drops it from its checkout so the zip carries the requested tag's version. A second `github` run
 completes a release an earlier run left unfinished: the release stays a draft until the zip and
-`release.json` are both up, and a retry reuses it, keeps a zip already uploaded, deletes unfinished
-assets, replaces `release.json`, then publishes (the template's step, RELEASING.md §5). The
-release's title is the packaged TOC's Title, colour codes stripped: "Wildly Forever 1.2.0".
+`release.json` are both up, and a retry reuses it and deletes unfinished assets. It keeps a zip
+already uploaded only if it is the package `check` built, and a `release.json` only if it is this
+run's. On a draft it replaces either; on a **published** release a mismatch stops the run for a
+repair by hand, so a failed upload can never leave a live release without the file WowUp reads.
+Then it publishes (the template's step, RELEASING.md §2, §3 and §5). One run per tag publishes at a
+time (the job's `concurrency` group). The release's title is the packaged TOC's Title, colour codes stripped: "Wildly Forever 1.2.0".
 
 1. **Every tag needs a `CHANGELOG.md` entry, committed before the tag is pushed**, written for
    players.

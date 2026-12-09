@@ -8,20 +8,30 @@
 
     Wildly embeds two libraries side by side, which a release gets from
     .pkgmeta externals:
-      - LibGlass-1.0, the glass material. Deployed by the LibGlass checkout's
-        own Tools\deploy.ps1 ($env:LIBGLASS or -LibGlass, else ..\LibGlass),
-        which checks the checkout is complete and prints its commit. It runs
-        FIRST: a refusal there leaves the deployed Wildly untouched.
-      - LibGroupBuffs-1.0, copied from the checkout next to this repository
-        (../LibGroupBuffs, or -Library) into Wildly\Libs\LibGroupBuffs-1.0,
-        exactly the files its XML lists. Nothing is written until every one
-        of them has been found, and every texture it draws is in LibGlass.
-    A checkout that is not at its .pkgmeta pin is a warning, not a refusal:
-    trying a library change in game before the pin moves is legitimate.
+      - LibGlass-1.0, the glass material. Deployed by the LibGlass copy's
+        own Tools\deploy.ps1, which checks the copy is complete and prints
+        its commit. It runs FIRST: a refusal there leaves the deployed Wildly
+        untouched.
+      - LibGroupBuffs-1.0, copied into Wildly\Libs\LibGroupBuffs-1.0, exactly
+        the files its XML lists. Nothing is written until every one of them
+        has been found, and every texture it draws is in LibGlass.
+
+    Which copies (#74): by default, each library at its .pkgmeta pin, a clean
+    cached copy made by the shared Use-LibAt.ps1 (wow-dev-tools#131), never
+    the sibling checkout, which another session may have left on any branch.
+    A $env:LIBGLASS or $env:LIBGROUPBUFFS already set wins (Use-LibAt's
+    -Lib LibGlass -PR <n> -Deploy, or a path set on purpose), and so does
+    -LibGlass or -Library. If a pin can't be resolved (no network for one not
+    cached yet), nothing is deployed.
+    -SiblingLibs is the old way, for local library work: $env:LIBGLASS, else
+    ..\LibGlass, and $env:LIBGROUPBUFFS, else ..\LibGroupBuffs. A copy that
+    is not at its .pkgmeta pin is then a warning, not a refusal: trying a
+    library change in game before the pin moves is legitimate.
 
     Usage:
         pwsh Tools/deploy.ps1
         pwsh Tools/deploy.ps1 -AddOnsPath "D:\...\_forever_\Interface\AddOns"
+        pwsh Tools/deploy.ps1 -SiblingLibs
         pwsh Tools/deploy.ps1 -Library "D:\src\LibGroupBuffs" -LibGlass "D:\src\LibGlass"
 #>
 
@@ -29,7 +39,12 @@ param(
     [string]$AddOnsPath = "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns",
     [string]$Library = "",
     [string]$LibGlass = "",
-    [string]$Lua = "C:\Program Files (x86)\Lua\5.1\lua.exe"
+    [string]$Lua = "C:\Program Files (x86)\Lua\5.1\lua.exe",
+    # The libraries from $env:LIB* or the sibling checkouts, not the pins (#74).
+    [switch]$SiblingLibs,
+    # The shared tool that resolves the pins. Another path only to test the
+    # deploy against another copy of it (or one that fails).
+    [string]$LibAt = "C:\Projects\WoW\References\Tools\Use-LibAt.ps1"
 )
 
 $ErrorActionPreference = "Stop"
@@ -40,6 +55,38 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path $AddOnsPath)) {
     Write-Error "AddOns path not found: $AddOnsPath"
     exit 1
+}
+
+# The libraries at their .pkgmeta pins (#74), before any library path is read.
+# -PassThru sets no variable, so a second deploy in the same shell resolves its
+# own pins; -KeepSet leaves a caller's $env:LIB* as it is. A failure stops the
+# deploy: never a silent fall back to the siblings. Not asked when both paths
+# were passed: nothing would read the answer.
+$pinned = $null
+if (-not $SiblingLibs -and -not ($LibGlass -and $Library)) {
+    if (-not (Test-Path -LiteralPath $LibAt)) { throw "Use-LibAt.ps1 not found at $LibAt (deploy -SiblingLibs for the sibling checkouts)" }
+    Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor DarkGray
+    $global:LASTEXITCODE = 0
+    try { $pinned = & $LibAt -Repo $RepoRoot -Pin -KeepSet -PassThru }
+    catch { throw "the .pkgmeta pins could not be resolved, nothing was deployed: $($_.Exception.Message)" }
+    if ($LASTEXITCODE -ne 0 -or -not ($pinned -is [System.Collections.IDictionary])) {
+        throw "the .pkgmeta pins could not be resolved (Use-LibAt.ps1 exit $LASTEXITCODE), nothing was deployed"
+    }
+}
+
+# A library's folder: the parameter if passed, else the pinned copy, else (with
+# -SiblingLibs) the variable or the sibling checkout.
+function Get-LibRoot {
+    param([string]$Param, [string]$EnvName, [string]$Sibling)
+    if ($Param) { return $Param }
+    if ($pinned) {
+        $p = $pinned[$EnvName]
+        if (-not $p) { throw "Use-LibAt.ps1 gave no copy for `$env:$EnvName, nothing was deployed" }
+        return $p
+    }
+    $v = [Environment]::GetEnvironmentVariable($EnvName)
+    if ($v) { return $v }
+    return Join-Path (Split-Path -Parent $RepoRoot) $Sibling
 }
 
 # Every file the library needs in the addon folder - its XMLs and its Lua -
@@ -99,16 +146,13 @@ function Deploy-Wildly {
 
     # Preflight: find the whole library before touching the AddOns folder, so a
     # missing checkout cannot leave half a deploy behind.
-    $glassRoot = $LibGlass
-    if (-not $glassRoot) { $glassRoot = $env:LIBGLASS }
-    if (-not $glassRoot) { $glassRoot = Join-Path (Split-Path -Parent $RepoRoot) "LibGlass" }
+    $glassRoot = Get-LibRoot -Param $LibGlass -EnvName "LIBGLASS" -Sibling "LibGlass"
     if (-not (Test-Path -LiteralPath (Join-Path $glassRoot "Tools\deploy.ps1"))) {
         throw ("LibGlass checkout not found at $glassRoot. Clone https://github.com/Spotnick2/LibGlass " +
             "next to this repository, or set `$env:LIBGLASS / pass -LibGlass.")
     }
     $glassRoot = (Resolve-Path $glassRoot).Path
-    $libRoot = $Library
-    if (-not $libRoot) { $libRoot = Join-Path (Split-Path -Parent $RepoRoot) "LibGroupBuffs" }
+    $libRoot = Get-LibRoot -Param $Library -EnvName "LIBGROUPBUFFS" -Sibling "LibGroupBuffs"
     $libFiles = Get-LibraryFiles -Root $libRoot -GlassRoot $glassRoot
     $libRoot = (Resolve-Path $libRoot).Path
     $null = Test-Pin -Name "LibGlass" -Path "Libs/LibGlass-1.0" -Root $glassRoot
