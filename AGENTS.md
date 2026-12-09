@@ -37,9 +37,9 @@ are Vanilla, API assumptions are Retail. Read `C:\Projects\WoW\References\Docs\P
 before touching an unfamiliar API.
 
 Wildly is one of three thin hosts on **[LibGroupBuffs-1.0](https://github.com/Spotnick2/LibGroupBuffs)**
-(with Priestly and Magely). **Priestly is the worked example**: `C:\Projects\WoW\Priestly`, especially
-`Priestly.lua`, `PriestlyCompat.lua` and `PriestlyConfig.lua`. When in doubt about how a host
-should do something, do what Priestly does, and copy its instructions rather than reinventing them.
+(with Priestly and Magely), in a family that Buffy leads. **Who owns what is decided in Buffy's
+[`docs/FAMILY.md`](https://github.com/Spotnick2/Buffy/blob/main/docs/FAMILY.md)**: see
+Architecture, "Who owns what". A Druid rule starts in Buffy, not in a sibling standalone.
 
 There is no build system, compiler or package manager. CurseForge's packager handles releases.
 
@@ -124,6 +124,28 @@ tracker the same way; never edit `C:\Projects\WoW\LibGroupBuffs` or `C:\Projects
 Wildly session.
 
 ## Architecture
+
+### Who owns what (Buffy's `docs/FAMILY.md`)
+
+The ownership decision for Buffy, Priestly, Magely, Wildly and LibGroupBuffs is Buffy's
+[`docs/FAMILY.md`](https://github.com/Spotnick2/Buffy/blob/main/docs/FAMILY.md) (Spotnick2/Buffy#85,
+merged in Spotnick2/Buffy#90). In short:
+
+- **LibGroupBuffs** owns the engine and the window: aura reads, targeting mechanics, secure clicks,
+  popovers, visibility, the settings write mechanics. Nothing class-specific.
+- **Buffy** owns the class rules, in its `Family/` folder: for Druid, `DEFS`, the defaults, the
+  Thorns modes and tank list, the pet rules, the Gift reagents and the spec appearance.
+- **Wildly** owns its product: the TOC, its identity, `/wildly`, `WildlyDB` (per character) and
+  every write to it, its migrations, the options panel and every line of chat text.
+
+So a Druid rule is changed in Buffy first, and a fix found here is filed on Buffy or made there
+first. Wildly picks it up through its own pin, in its own PR.
+
+**Until Spotnick2/Wildly#75 lands**, `Wildly.lua` still holds its own copy of the Druid rules (it
+matches Buffy's `Classes/Druid.lua` line for line). A change to it goes to Buffy too, as its own
+Buffy PR. After #75, `Family/` is a byte-for-byte copy of Buffy's at the commit `family.pin`
+names, checked by CI: never edit it here. The adapter maps `WildlyDB`'s existing keys onto what
+the recipe reads, and seeds only the keys `WildlyDB` already stores.
 
 Load order from `Wildly.toc`:
 
