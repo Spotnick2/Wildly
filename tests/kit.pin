@@ -1,7 +1,8 @@
 # WowTestKit for these tests: the commit, and the client build to test against.
-# build: Wildly's MEASURED_ON_BUILD (WildlyConfig.lua). The shared stub's
-# WoW.build and GetBuildInfo still model 70338 (LibGroupBuffs r35's notes);
-# this only picks the API lists the kit checks against.
+# build: only which build's API lists the kit checks against. It moves at an
+# Interface bump, or when verifying a name a build's diff changed needs that
+# build's data (#68); Wildly keeps no build constant. The shared stub's
+# WoW.build and GetBuildInfo model 70338 (LibGroupBuffs r40).
 sha=278dce9ddd26c852448af3052a4c2f06223c5126
 build=70959
 api=2

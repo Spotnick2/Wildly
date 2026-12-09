@@ -1,5 +1,13 @@
 # Wildly Changelog
 
+## Unreleased
+
+### Changed
+- Wildly keeps the buff durations it has learned until the game's Interface version changes.
+  Before, it relearned them at every client build, and the game updates twice a week. The
+  first time you play this version, it relearns them once.
+- Uses LibGroupBuffs-1.0 r40.
+
 ## v1.1.2 - 2026-11-25
 
 ### Fixed

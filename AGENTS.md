@@ -14,8 +14,10 @@ Repository-specific additions:
   final response.
 - Reviews run from `C:\Projects\WoW\Wildly`. PR numbers overlap with Priestly and LibGroupBuffs, so name
   the repository explicitly when reviewing from elsewhere (`gh pr diff 3 -R Spotnick2/Wildly`).
-- Match `MEASURED_ON_BUILD` in `WildlyConfig.lua` to
-  `C:/Projects/WoW/References/Forever/api/forever-api-<version>.<build>.md`. Runtime measurements for this client
+- Wildly keeps **no build constant** (#68). Check API names against the newest
+  `C:/Projects/WoW/References/Forever/api/forever-api-<version>.<build>.md`. A new build with the same Interface is
+  a diff checked centrally; only an Interface bump is a full re-check (SavedVariables, "At an
+  Interface bump"). Runtime measurements for this client
   live in `C:\Projects\WoW\Priestly\docs\FOREVER-PROBE.md` (and Wildly's own `docs/` once it has
   measured something Druid-specific); addon-agnostic Forever findings live in
   `C:/Projects/WoW/References/Docs/PORTING-TBC-TO-FOREVER.md`.
@@ -154,8 +156,9 @@ Constructors go through the instance and are dot-called: `Wildly.GB.Engine(host)
 `report` filled in by the instance; pass neither. What the library says arrives at one reporter in
 `WildlyCompat.lua`. Rejected events (`kind == "events"`) are recorded in `Wildly.eventFailures`
 before anything is printed, so the record exists with no chat frame. Each other kind's rewording
-lives with the file that owns it, in `Wildly.reportFilters` (`newBuild` and `settingsLoaded`, in
-`WildlyConfig.lua`); a filter returns the text to print, or nil to stay quiet.
+lives with the file that owns it, in `Wildly.reportFilters` (`settingsLoaded`, in
+`WildlyConfig.lua`); a filter returns the text to print, or nil to stay quiet. There is no
+`newBuild` filter: LibGroupBuffs r40 never sends that kind, and Wildly says nothing about the build.
 
 `Wildly.lua` exposes, for the config: `Wildly_ScheduleRefresh`, `Wildly_ForceRebuild` (does
 nothing in combat; the library rebuilds a visible window at combat end), `Wildly_OnSoloToggle`,
@@ -180,17 +183,20 @@ icon are read from the spellbook when spells change, never per rebuild. Its test
 `Wildly_LearnDuration` / `Wildly_GetLearnedDuration` (for the engine's duration seams),
 `Wildly_OpenConfig`, the write path `Wildly_SetConfig(key, value)` and its hook
 `Wildly_OnConfigChanged(key)` (empty today; the one place a migration or the SavedVariables fix
-lands), and `Wildly_HandleEnteringWorld` / `Wildly_CheckClientBuild`, which its own event frame
-calls. It calls, guarded, the hooks `Wildly.lua` defines: `Wildly_ForceRebuild`,
+lands), and `Wildly_HandleEnteringWorld`, which its own event frame calls. It calls, guarded, the hooks `Wildly.lua` defines: `Wildly_ForceRebuild`,
 `Wildly_OnSoloToggle`, `Wildly_ApplyAlpha`. On any class but Druid its event frame does nothing:
 no options page, no `WildlyDB`, no chat notices; the accessors all cope with `WildlyDB` being nil.
 `EnsureDefaults` reports every key it seeds or repairs through `settings:Changed`, and reading a
-learned duration never writes (a stale build's table is replaced only by the next learn).
+learned duration never writes (another Interface's table is replaced only by the next learn).
 
 Current `WildlyDB` keys: `trackMark`, `thornsMode`, `showSolo`, `trackPets`, `frameAlpha`,
 `popoverSide`, `lockFrame`, `showClickHints` (all in `DEFAULTS`), `learnedDurations` (keyed by
-**spell name**, reset when the client build changes), `visible` and `pos` (the window's own state,
-never defaulted), and `svLoadCheck` (never in `DEFAULTS`). There is no TBC migration: this is a
+**spell name**, in a table stamped with the client's **Interface**, `GetBuildInfo()`'s 4th value:
+kept across builds, reset at an Interface bump, #68), `visible` and `pos` (the window's own state,
+never defaulted), and `svLoadCheck` (never in `DEFAULTS`). `WildlySVCheck` holds only its own
+`svLoadCheck`; the `seenBuild` v1.1.2's development copy wrote there is removed by
+`EnsureDefaults`. A `learnedDurations` from v1.1.2 or earlier is stamped `build` instead, so it
+answers nothing and the first learn replaces it, once. There is no TBC migration: this is a
 separate install with its own `WTF` folder, so a TBC `WildlyDB` never reaches this client.
 
 ### Buff definitions
@@ -281,17 +287,33 @@ and Mangle are TBC spells.
 69977.** Through 69977 nothing loaded back, per-character included (Priestly's `AGENTS.md` and
 `docs/FOREVER-PROBE.md` section 11). 70009 fixed it, measured by two addons on two accounts across a
 full exit (shared notes, `PORTING-TBC-TO-FOREVER.md` section 0). CVars have not been re-measured on
-70009. `MEASURED_ON_BUILD` is **70959** (2026-11-18, #57): 70959's API dump against 70338's
-(nothing Wildly, LibGroupBuffs r34 or LibGlass r11 calls changed) and the owner's Druid smoke check
-on 70959 (`docs/IN-GAME.md`): Wildly loaded and wrote its settings (persistence across a full exit
-was not checked), its window read Mark and Thorns
-live, and the Mark row cast, solo and out of combat. Combat and groups were not checked. The shared stub at r39 still models 70338, so `CLIENT` in
-`tests/test_config_seam.lua` stays 70338 until the pin moves to a library release that models
-70959. 70338 (2026-10-11) was a dump diff plus the owner's test in game, 70205 (#26) a dump diff
-plus Magely in game; the last full re-measure (`/pprobe`
-in a fight, the full-exit SavedVariables check) was 70009, and Wildly itself has not been re-probed. So
-treat persistence as working but keep the addon survivable if a later patch breaks it again: the
-library's `svLoadCheck` marker is what catches a regression.
+70009. The last check in game was the owner's Druid smoke check on 70959 (2026-11-18, #57,
+`docs/IN-GAME.md`): Wildly loaded and wrote its settings (persistence across a full exit was not
+checked), its window read Mark and Thorns live, and the Mark row cast, solo and out of combat.
+Combat and groups were not checked. The last full re-measure (`/pprobe` in a fight, the full-exit
+SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
+working but keep the addon survivable if a later patch breaks it again: the library's
+`svLoadCheck` marker is what catches a regression. The shared stub at r40 still models 70338, so
+`CLIENT` in `tests/test_config_seam.lua` stays 70338 until the pin moves to a library release
+that models a newer client.
+
+**No build is recorded or announced (#68, the root CLAUDE.md's rule).** Blizzard ships a build
+twice a week or more, all on Interface 16001. A new build with the same Interface is dumped and
+diffed centrally, and Wildly gets an issue only if it uses a name the diff removed or changed.
+There is no build constant to bump, no login notice, and nothing about the build in
+SavedVariables (the load-check marker's build is how the library proves a restart, not a record
+of a check).
+
+**At an Interface bump** (a new `## Interface:` for the TOC), the full re-check:
+1. The API dump for the new Interface, against the last one Wildly was checked on: every name in
+   `Wildly.lua`, `WildlyConfig.lua` and `WildlyCompat.lua`, and the library's own check of its names.
+2. `## Interface:` in `Wildly.toc`, `tests/test_manifest.lua`, and `tests/kit.pin`'s `build=`
+   moved to a kit build with that Interface's data.
+3. In game on a Druid: the smoke check in `docs/IN-GAME.md` (load, the window reads Mark and
+   Thorns, a row casts), then in combat and in a group, which 70959's check didn't cover.
+4. Persistence across a **full exit**: `pos` (it defaults to nil) survives a relaunch.
+5. The learned durations relearn once (the table is stamped with the old Interface); nothing to do.
+Record what was measured in `docs/IN-GAME.md` with its build.
 
 - **Never verify persistence by reading the SV file or diffing it against `.bak`.** It always
   looks populated because `EnsureDefaults` rewrites every default each session. Count launches

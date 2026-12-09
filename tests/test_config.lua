@@ -84,7 +84,7 @@ WildlyDB = nil
 H.eq(Wildly_IsBuffEnabled("mark"), true, "with no saved table, everything is enabled")
 
 ------------------------------------------------------------
--- Duration store is per client build, keyed by spell name
+-- Duration store is per client Interface, keyed by spell name
 ------------------------------------------------------------
 
 WoW.reset()
@@ -105,11 +105,19 @@ H.eq(Wildly_GetLearnedDuration("Mark of the Wild"), 900, "...without overwriting
 H.check(pcall(Wildly_LearnDuration, nil, 600), "a nil spell name is ignored rather than erroring")
 H.eq(Wildly_GetLearnedDuration(nil), nil, "and reads as nothing")
 
+-- Keyed by the Interface, not the build (#68): a build ships twice a week,
+-- and durations don't change with it.
 WoW.build = "70000"
 Wildly_EnsureDefaults()       -- a build change means a restart means a login
-H.check(Wildly_GetLearnedDuration("Mark of the Wild") == nil, "a new build resets the table")
+H.eq(Wildly_GetLearnedDuration("Mark of the Wild"), 900, "a new build keeps what was learned")
+local realGetBuildInfo = GetBuildInfo
+GetBuildInfo = function() return "1.60.2", "71500", "Jan  1 2027", 16002 end
+Wildly_EnsureDefaults()       -- so does an Interface bump
+H.check(Wildly_GetLearnedDuration("Mark of the Wild") == nil, "a new Interface resets the table")
 Wildly_LearnDuration("Mark of the Wild", 1200)
 H.eq(Wildly_GetLearnedDuration("Mark of the Wild"), 1200, "and starts learning again")
+GetBuildInfo = realGetBuildInfo
+Wildly_EnsureDefaults()
 
 ------------------------------------------------------------
 -- The window's settings

@@ -27,7 +27,7 @@ local DEFAULTS = {
 }
 
 -- Deliberately NOT in DEFAULTS:
---   learnedDurations  -- [spellName] = seconds, scoped to a client build
+--   learnedDurations  -- [spellName] = seconds, scoped to the client's Interface
 --   visible, pos      -- the window's own state, written by Wildly.lua
 --
 -- And one that must NEVER be in DEFAULTS, or it stops working:
@@ -43,50 +43,30 @@ local DEFAULTS = {
 -- so a migration, a validation pass or a regression's workaround lands in one
 -- place instead of in each handler.
 --
--- The setter, the check that notices the fix and the check that notices a new
--- client build are shared by every addon on LibGroupBuffs-1.0 (Settings.lua).
--- Wildly supplies what is its own: the saved tables, the builds it was
--- measured on, and how it speaks in chat.
+-- The setter and the check that notices the fix are shared by every addon on
+-- LibGroupBuffs-1.0 (its Settings). Wildly supplies what is its own: the saved
+-- tables and how it speaks in chat.
 --
 -- The contract, enforced by a source scan in tests/test_config_seam.lua: no
 -- file writes WildlyDB or WildlySVCheck directly except inside a
 -- `config-owner` region - the code that creates the tables, seeds defaults
 -- and keeps the learned-duration cache. Everything else calls the setter.
 
--- Which build the notes Wildly relies on were measured on - Priestly's
--- measurements, which this addon shares through the library. In the SOURCE,
--- because on the builds it was chosen for, source was the one thing that
--- survived a restart; it also cannot be a player's stale saved copy. Bump
--- MEASURED_ON_BUILD after re-measuring (AGENTS.md); the library warns at every
--- real login until then.
+-- No build constant, and no notice about the build (#68). Blizzard ships a
+-- build twice a week or more, all on Interface 16001: a build with the same
+-- Interface is dumped and diffed centrally, and only an Interface bump is
+-- Wildly's full re-check (AGENTS.md, "At an Interface bump"). What flags an
+-- addon out of date is the TOC's Interface, which the client checks itself.
+-- Up to v1.1.2 a development copy announced each new build against
+-- MEASURED_ON_BUILD and remembered it as WildlySVCheck.seenBuild, which
+-- EnsureDefaults now removes; LibGroupBuffs r40 retired the library's half.
 --
--- MEASURED_ON_BUILD is 70959, the installed client (.build.info 1.60.1.70959;
--- GetBuildInfo dates it Nov 13 2026), as of 2026-11-18 (#57): 70959's API dump
--- against 70338's - nothing Wildly, LibGroupBuffs r34 or LibGlass r11 calls
--- was removed or changed signature (the changes are mail, title icons,
--- transmog, game rules and the PLAYER_LEVEL_UP / PARTY_INVITE_REQUEST
--- payloads; widget methods are unchanged) - and the owner's Druid smoke check
--- on 70959 (docs/IN-GAME.md): Wildly v1.1.0 on r34 loaded and wrote its
--- settings, its window read Mark of the Wild and Thorns live, and the Mark row
--- cast, solo and out of combat. Combat, groups and persistence across a full
--- exit were not checked. 70338 before it
--- (2026-10-11) was a dump diff plus the owner in game; 70205 (#26) was a
--- dump diff plus Magely in game; the
--- last full re-measure, Priestly's /pprobe in a fight and the full-exit
--- SavedVariables check, was 70009 (priestly#60). The config-seam test pins
--- this literally, so a bump here alone fails it.
---
--- There is no companion constant for the settings check. Wildly used to pass
--- SV_BROKEN_ON_BUILD and the library trusted a returning marker on every
--- build except that one, so every relog on a build the constant did not name
--- announced a fix that had not happened - the bug this addon, Priestly and
--- Magely all shipped when 69913 patched to 69977 without fixing loading. As
--- of LibGroupBuffs r14 the library reads the marker's OWN recorded build: a
--- build changes only when the client is patched, a patch requires a full
--- exit, so a marker returning under a different build cannot be the
--- in-process cache a relog hands back. 70009 fixed loading for real, and that
--- reads it correctly with nothing here to keep current.
-local MEASURED_ON_BUILD = "70959"
+-- There is no constant for the settings check either. As of LibGroupBuffs
+-- r14 the library reads the load-check marker's OWN recorded build: a build
+-- changes only when the client is patched, a patch requires a full exit, so a
+-- marker returning under a different build cannot be the in-process cache a
+-- relog hands back. 70009 fixed loading for real, and that reads it correctly
+-- with nothing here to keep current.
 
 -- config-owner: begin
 -- The two saved tables, created on first use. WildlyDB holds the settings
@@ -101,18 +81,6 @@ local function AccountCheckStore()
     if not WildlySVCheck then WildlySVCheck = {} end
     return WildlySVCheck
 end
--- The client build a development copy last announced, account-wide, so the
--- notice speaks once per new build rather than at every login on every
--- character. See Wildly.reportFilters.newBuild below.
-local function AnnouncedBuild()
-    return WildlySVCheck and WildlySVCheck.seenBuild
-end
-
-local function RememberAnnouncedBuild(build)
-    AccountCheckStore()
-    WildlySVCheck.seenBuild = build
-end
-
 -- config-owner: end
 
 -- Empty on purpose: the one place the SavedVariables fix, or a migration, will
@@ -120,39 +88,9 @@ end
 function Wildly_OnConfigChanged(key)
 end
 
--- The build notice is for whoever has to re-measure, not for players: a
--- release that still runs on a newer client gains nothing from being told it
--- was tested on an older one, and what flags an addon out of date is the TOC's
--- Interface number, not this. So it speaks only in a development copy -
--- `dev` from Tools/deploy.ps1, or the raw packager token in an unpackaged
--- checkout. Read at call time, so a test can change the version.
---
--- The token is built from two pieces ON PURPOSE. The packager replaces it in
--- every file it ships, Lua included, so the whole literal here became
--- `version == "v1.0.3"` in the v1.0.3 release - and every player's copy
--- counted as a development copy (#25). tests/test_manifest.lua fails on the
--- whole literal in any shipped Lua file.
-local UNPACKAGED_VERSION = "@" .. "project-version@"
-local function IsDevelopmentCopy()
-    local version = API.AddonVersion(ADDON_NAME)
-    return version == "dev" or version == UNPACKAGED_VERSION
-end
-
--- What the settings checks say goes through Wildly's one reporter
--- (WildlyCompat.lua); the two kinds this file owns are reworded here. Read
--- by the reporter when a message arrives.
---
--- newBuild: once per new client build, in a development copy only - time to
--- re-measure, then bump MEASURED_ON_BUILD (which silences it for good).
-Wildly.reportFilters.newBuild = function()
-    if not IsDevelopmentCopy() then return nil end
-    local build = API.ClientBuild()
-    if build == AnnouncedBuild() then return nil end
-    RememberAnnouncedBuild(build)
-    return "new client build " .. tostring(build) .. " (measured on "
-        .. MEASURED_ON_BUILD .. "): re-measure, then bump MEASURED_ON_BUILD."
-end
-
+-- What the settings check says goes through Wildly's one reporter
+-- (WildlyCompat.lua); the kind this file owns is reworded here. Read by the
+-- reporter when a message arrives.
 Wildly.reportFilters.settingsLoaded = function(text)
     return "|cff55ff55" .. text .. "|r"
 end
@@ -163,7 +101,6 @@ local settings = Wildly.GB.Settings({
         { label = "per-character", get = CharacterStore },
         { label = "account-wide",  get = AccountCheckStore },
     },
-    measuredOnBuild = MEASURED_ON_BUILD,
     -- Looked up at call time, not captured: the hook is Wildly's extension
     -- point, and whatever replaces it later (or a test) must be the one called.
     onChanged = function(key) Wildly_OnConfigChanged(key) end,
@@ -178,9 +115,16 @@ end
 
 -- ─── Ensure defaults ────────────────────────────────────────────────────────
 
--- Resolved once per session (see Wildly_EnsureDefaults) so that learning a
--- duration does not call GetBuildInfo for every member of every group.
-local g_Build
+-- The client's Interface, GetBuildInfo()'s 4th value (16001 on 1.60.1), or
+-- "?" when the client won't say. Resolved once per session (see
+-- Wildly_EnsureDefaults) so that learning a duration does not call
+-- GetBuildInfo for every member of every group.
+local g_Interface
+
+local function ClientInterface()
+    local ok, _, _, _, interface = pcall(GetBuildInfo)
+    return ok and tonumber(interface) or "?"
+end
 
 -- Every key seeded or repaired here is reported through settings:Changed, the
 -- same as a setter's write: Wildly_OnConfigChanged is where the SavedVariables
@@ -189,10 +133,10 @@ local g_Build
 -- config-owner: begin
 function Wildly_EnsureDefaults()
     local db = CharacterStore()
-    -- A client build can only change across a restart, which means a fresh
+    -- The Interface can only change across a restart, which means a fresh
     -- login, which means this runs again. Re-resolving here is what keeps the
-    -- cached build honest while keeping GetBuildInfo off the aura hot path.
-    g_Build = nil
+    -- cached value honest while keeping GetBuildInfo off the aura hot path.
+    g_Interface = nil
     for k, v in pairs(DEFAULTS) do
         if db[k] == nil then
             db[k] = v
@@ -206,27 +150,41 @@ function Wildly_EnsureDefaults()
         db.thornsMode = DEFAULTS.thornsMode
         settings:Changed("thornsMode")
     end
+    -- The build a development copy last announced, up to v1.1.2 (#68).
+    -- Nothing reads it now, and no addon keeps the build it ran on. Only an
+    -- existing table is touched: a character that never had one gets none,
+    -- and a holder that isn't a table (the library's load check skips those
+    -- too) is left alone rather than indexed (Codex on #80).
+    if type(WildlySVCheck) == "table" and WildlySVCheck.seenBuild ~= nil then
+        WildlySVCheck.seenBuild = nil
+        settings:Changed("seenBuild")
+    end
 end
 -- config-owner: end
 
 -- ─── Learned buff durations ─────────────────────────────────────────────────
 --
--- Forever's durations match neither TBC nor Vanilla and are still moving
--- during the beta, so the values in DEFS are only seeds: whatever a live aura
--- reports wins. Replacement goes in BOTH directions - pinning "the longest we
--- ever saw" would survive a duration nerf and quietly mis-colour every bar -
--- and the whole table is discarded when the client build changes. Keyed by
--- spell name: Mark of the Wild and Gift of the Wild share a row and need not
--- share a duration.
+-- Forever's durations match neither TBC nor Vanilla, so the values in DEFS are
+-- only seeds: whatever a live aura reports wins. Replacement goes in BOTH
+-- directions - pinning "the longest we ever saw" would survive a duration nerf
+-- and quietly mis-colour every bar. Keyed by spell name: Mark of the Wild and
+-- Gift of the Wild share a row and need not share a duration.
+--
+-- The whole table is discarded when the client's Interface changes, not its
+-- build (#68, owner 2026-11-27): durations don't change from build to build,
+-- a build ships twice a week, and a duration that did change is relearned from
+-- the next live aura anyway. Buffy keys its cache the same way (Buffy#72). A
+-- table from v1.1.2 or earlier carries `build` and no `interface`, so it
+-- answers nothing and is replaced by the first learn, once.
 
--- The store for THIS client build, or nil. Reading never writes: the engine
--- asks on the aura hot path, and a stale table from another build simply
--- answers nothing until something is learned on this one.
+-- The store for THIS Interface, or nil. Reading never writes: the engine asks
+-- on the aura hot path, and a stale table simply answers nothing until
+-- something is learned.
 local function DurationStore()
     if not WildlyDB then return nil end
-    if not g_Build then g_Build = (API and API.ClientBuild()) or "?" end
+    if not g_Interface then g_Interface = ClientInterface() end
     local store = WildlyDB.learnedDurations
-    if type(store) == "table" and store.build == g_Build then return store end
+    if type(store) == "table" and store.interface == g_Interface then return store end
     return nil
 end
 
@@ -239,8 +197,8 @@ function Wildly_LearnDuration(spellName, seconds)
     -- actually changed.
     if store and store[spellName] == seconds then return end
     if not store then
-        -- First learn on this build: the only place the table is replaced.
-        store = { build = g_Build }
+        -- First learn on this Interface: the only place the table is replaced.
+        store = { interface = g_Interface }
         db.learnedDurations = store
     end
     store[spellName] = seconds
@@ -304,18 +262,12 @@ function Wildly_ShowSolo()
     return WildlyDB and WildlyDB.showSolo == true
 end
 
--- ─── Has Blizzard fixed it? Did the client update? ──────────────────────────
+-- ─── Has Blizzard fixed it? ─────────────────────────────────────────────────
 --
--- Both checks live in LibGroupBuffs-1.0's Settings.lua. The load check keeps a
--- `svLoadCheck` marker in each scope - written every session, never in
--- DEFAULTS - and says so once when one comes back carrying a build OTHER than
--- the one running, which only a patched client can produce. The build check
--- speaks at a real login on a build other than MEASURED_ON_BUILD,
--- in a development copy only, once per new build (Wildly.reportFilters.newBuild).
-
-function Wildly_CheckClientBuild()
-    settings:CheckBuild()
-end
+-- The check lives in LibGroupBuffs-1.0's Settings. It keeps a `svLoadCheck`
+-- marker in each scope - written every session, never in DEFAULTS - and says
+-- so once when one comes back carrying a build OTHER than the one running,
+-- which only a patched client can produce.
 
 -- PLAYER_LOGIN fires on /reload too and cannot tell the two apart.
 -- PLAYER_ENTERING_WORLD can: it carries (isInitialLogin, isReloadingUi). It
@@ -716,8 +668,8 @@ local function RegisterPanel()
 end
 
 -- Wildly is class-specific. On anyone else it registers no options page,
--- creates no saved table and says nothing in chat: the build and settings
--- notices belong to an addon that is doing something on this character. The
+-- creates no saved table and says nothing in chat: the settings notice
+-- belongs to an addon that is doing something on this character. The
 -- accessors above all cope with WildlyDB being nil. Asked at the event, not at
 -- file scope, where the class is not guaranteed to be known yet.
 local function IsDruid()
@@ -753,7 +705,7 @@ Wildly._testConfig = {
     DEFAULTS           = DEFAULTS,
     THORNS_MODES       = THORNS_MODES,
     DurationStore      = DurationStore,
+    ClientInterface    = ClientInterface,
     IsDruid            = IsDruid,
-    MEASURED_ON_BUILD  = MEASURED_ON_BUILD,
     eventFrame         = function() return cfgFrame end,
 }
