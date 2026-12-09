@@ -4,17 +4,32 @@
 -- ============================================================================
 
 local ADDON_NAME = "Wildly"
+local _, ns = ...
 local API = Wildly.API
 
 -- WildlyCompat.lua has already said in chat why Wildly cannot start if the
--- shared library is missing. Stop here rather than building half an addon and
--- failing further down, far from the cause.
-if not API then return end
+-- shared library is missing, and WildlyFamily.lua if its Druid rules are.
+-- Stop here rather than building half an addon and failing further down, far
+-- from the cause.
+if not API or not ns.druid then return end
+
+-- Buffy's Druid recipe (Family/Druid.lua, through WildlyFamily.lua): what a
+-- valid Thorns mode is, and when a buff's row is on. The saved values, their
+-- defaults and every write stay here.
+local DRUID = ns.druid
+local NormalizeThorns = DRUID.normalize.thornsMode
 
 -- ─── Default configuration ──────────────────────────────────────────────────
 
-local THORNS_MODES = { default = true, tanks = true, self = true, everyone = true, disabled = true }
+-- The recipe's modes, as a set. The options panel words its own five radios;
+-- tests/test_options.lua checks they are these.
+local THORNS_MODES = {}
+for _, mode in ipairs(DRUID.thornsModes) do THORNS_MODES[mode] = true end
 
+-- Wildly's own, and only the keys WildlyDB already stores: Buffy's recipe has
+-- more defaults (growDirection, autoBuyGift, ...), which never reach WildlyDB.
+-- The values the two share are checked equal in tests/test_family.lua, so a
+-- re-export that changes one is a decision, not a drift.
 local DEFAULTS = {
     trackMark       = true,
     thornsMode      = "default",  -- "default" | "tanks" | "self" | "everyone" | "disabled"
@@ -146,8 +161,9 @@ function Wildly_EnsureDefaults()
     -- A mode this build does not know (a typo, or a later build's) would
     -- otherwise be read as "default" by the getter but shown as nothing in
     -- the panel, where no radio would be checked.
-    if not THORNS_MODES[db.thornsMode] then
-        db.thornsMode = DEFAULTS.thornsMode
+    local thorns = NormalizeThorns(db.thornsMode)
+    if thorns ~= db.thornsMode then
+        db.thornsMode = thorns
         settings:Changed("thornsMode")
     end
     -- The build a development copy last announced, up to v1.1.2 (#68).
@@ -220,19 +236,23 @@ function Wildly_TrackPets()
     return WildlyDB and WildlyDB.trackPets ~= false
 end
 
--- "Disabled" Thorns is a buff that is not enabled: the library's way of
--- dropping a row entirely, before any member filter runs.
+-- The recipe's rule: Thorns is on unless its mode is "disabled" (the
+-- library's way of dropping a row entirely, before any member filter runs),
+-- and Mark follows its on/off key, trackMark. Before WildlyDB exists every
+-- buff reads as on.
 function Wildly_IsBuffEnabled(defId)
     if not WildlyDB then return true end
-    if defId == "mark"   then return WildlyDB.trackMark ~= false end
-    if defId == "thorns" then return Wildly_GetThornsMode() ~= "disabled" end
+    local rule = DRUID.buffEnabled(defId)
+    if rule ~= nil then return rule end
+    local key = DRUID.enabledKeys[defId]
+    if key then return WildlyDB[key] ~= false end
     return true
 end
 
+-- The saved mode, read through the recipe: an unknown one reads as
+-- "default" until EnsureDefaults repairs it.
 function Wildly_GetThornsMode()
-    local mode = WildlyDB and WildlyDB.thornsMode
-    if THORNS_MODES[mode] then return mode end
-    return DEFAULTS.thornsMode
+    return NormalizeThorns(WildlyDB and WildlyDB.thornsMode)
 end
 
 function Wildly_GetFrameAlpha()
