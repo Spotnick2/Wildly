@@ -11,7 +11,7 @@
     (the glass material) and LibGroupBuffs-1.0 (the compat layer, engine and
     window, which draws with LibGlass). The tests read each from a checkout
     next to this repository - ../LibGlass and ../LibGroupBuffs - or from
-    -LibGlass / $env:LIBGLASS and -Library. There is no vendored copy to fall
+    -LibGlass / $env:LIBGLASS and -Library / $env:LIBGROUPBUFFS. There is no vendored copy to fall
     back to: a stale one would let the suite pass against code that no longer
     ships.
 
@@ -38,10 +38,15 @@ if (-not (Test-Path $Lua)) {
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 
-if (-not $Library) { $Library = Join-Path (Split-Path -Parent $RepoRoot) "LibGroupBuffs" }
+# $env:LIBGROUPBUFFS as well as -Library, as LibGlass reads $env:LIBGLASS: it's
+# the variable Use-LibAt.ps1 sets for a run at the pins, and the one way to
+# reach a run.ps1 started by another script (kit.ps1 -Compare passes only -Lua).
+if (-not $Library) {
+    $Library = if ($env:LIBGROUPBUFFS) { $env:LIBGROUPBUFFS } else { Join-Path (Split-Path -Parent $RepoRoot) "LibGroupBuffs" }
+}
 if (-not (Test-Path (Join-Path $Library "LibGroupBuffs-1.0.xml"))) {
     Write-Error ("LibGroupBuffs-1.0 not found at $Library. Clone " +
-        "https://github.com/Spotnick2/LibGroupBuffs next to this repository, or pass -Library.")
+        "https://github.com/Spotnick2/LibGroupBuffs next to this repository, or set LIBGROUPBUFFS / pass -Library.")
     exit 1
 }
 $Library = (Resolve-Path $Library).Path

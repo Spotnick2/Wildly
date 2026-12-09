@@ -31,7 +31,7 @@ never edit them here.
 
 **The tests need both embedded libraries checked out next to this repository**:
 `../LibGroupBuffs` and `../LibGlass`. `run.ps1` takes `-Library <path>` and `-LibGlass <path>`
-instead (or `LIBGLASS` from the environment), prints which checkout and revision it used, and warns
+instead (or `LIBGROUPBUFFS` and `LIBGLASS` from the environment), prints which checkout and revision it used, and warns
 when one is not at its `.pkgmeta` pin. A single test run by hand reads the `LIBGROUPBUFFS` and
 `LIBGLASS` environment variables, or the sibling checkouts. There is no vendored copy to fall back
 to, on purpose.
