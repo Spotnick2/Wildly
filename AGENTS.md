@@ -100,7 +100,7 @@ own externals), so Wildly declares both. Neither is ever committed here — `Lib
   the packager's YAML reader keeps it as part of the ref.
 - **Development:** check both out **next to this repository**, as `../LibGlass` and
   `../LibGroupBuffs`. `tests/run.ps1` and `Tools/deploy.ps1` read them from there (or from
-  `-LibGlass` / `$env:LIBGLASS` and `-Library`), warn when a checkout is not at its `.pkgmeta` pin
+  `-LibGlass` / `$env:LIBGLASS` and `-Library`; `tests/run.ps1` also reads `$env:LIBGROUPBUFFS`), warn when a checkout is not at its `.pkgmeta` pin
   (`tests/pins.ps1`), and fail loudly if one is missing. There is no vendored fallback.
 - **CI** fetches each at its pin with `tests/fetch_external.sh`, not the libraries' `main`.
 
@@ -391,6 +391,16 @@ bash tests/fetch_external.sh Libs/LibGroupBuffs-1.0 "$TMP/LibGroupBuffs"   # nee
 bash tests/fetch_external.sh Libs/LibGlass-1.0 "$TMP/LibGlass"
 pwsh tests/run.ps1 -Library "$TMP/LibGroupBuffs" -LibGlass "$TMP/LibGlass"
 ```
+
+Or let the shared tool use cached copies at the pins (it sets `LIBGLASS` and `LIBGROUPBUFFS`
+for the child run):
+
+```powershell
+pwsh -NoProfile -File C:\Projects\WoW\References\Tools\Use-LibAt.ps1 -Repo . -Pin -Run 'pwsh -NoProfile -File tests/run.ps1'
+```
+
+A kit pin bump is compared the same way, old pin against new: put `-Run 'pwsh -NoProfile -File
+tests/kit.ps1 -Compare HEAD'` (WowTestKit's README, "Comparing two pins").
 
 **The stub is shared.** The client surface lives in `../LibGroupBuffs/tests/wow_stubs.lua`, one
 copy for Priestly, Wildly and Magely (LibGroupBuffs#21) — it was a copy here until the glass
