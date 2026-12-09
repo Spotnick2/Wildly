@@ -152,8 +152,10 @@ function Wildly_EnsureDefaults()
     end
     -- The build a development copy last announced, up to v1.1.2 (#68).
     -- Nothing reads it now, and no addon keeps the build it ran on. Only an
-    -- existing table is touched: a character that never had one gets none.
-    if WildlySVCheck and WildlySVCheck.seenBuild ~= nil then
+    -- existing table is touched: a character that never had one gets none,
+    -- and a holder that isn't a table (the library's load check skips those
+    -- too) is left alone rather than indexed (Codex on #80).
+    if type(WildlySVCheck) == "table" and WildlySVCheck.seenBuild ~= nil then
         WildlySVCheck.seenBuild = nil
         settings:Changed("seenBuild")
     end

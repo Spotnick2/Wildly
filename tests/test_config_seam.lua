@@ -378,6 +378,18 @@ H.eq(#removed, 0, "and a second run has nothing to remove")
 WildlySVCheck = nil
 Wildly_EnsureDefaults()
 H.eq(WildlySVCheck, nil, "a character with no account table doesn't get one for this")
+-- A holder that isn't a table (a corrupt or hand-edited file) is left as it
+-- is, and the login goes on: an error here would stop PLAYER_LOGIN before the
+-- options panel is registered (Codex on #80).
+for _, odd in ipairs({ true, "70959", 7 }) do
+    WildlySVCheck = odd
+    removed = {}
+    local ok, err = pcall(Wildly_EnsureDefaults)
+    H.check(ok, "a " .. type(odd) .. " WildlySVCheck doesn't stop EnsureDefaults: " .. tostring(err))
+    H.eq(WildlySVCheck, odd, "and it is left as it is (" .. type(odd) .. ")")
+    H.eq(#removed, 0, "and nothing is reported (" .. type(odd) .. ")")
+end
+WildlySVCheck = nil
 Wildly_OnConfigChanged = realHook
 
 H.done("test_config_seam")
