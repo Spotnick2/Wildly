@@ -62,13 +62,30 @@ if (-not (Test-Path $AddOnsPath)) {
 # own pins; -KeepSet leaves a caller's $env:LIB* as it is. A failure stops the
 # deploy: never a silent fall back to the siblings. Not asked when both paths
 # were passed: nothing would read the answer.
+#
+# A path passed as -LibGlass or -Library is handed to Use-LibAt as a set
+# variable, so -KeepSet keeps it and only the other library's pin is resolved:
+# a deploy offline with one library passed and the other's pin cached must not
+# stop on a pin nothing will read (Codex on #79). The variables are put back
+# as they were afterwards, so a deploy run with & leaves the shell unchanged.
 $pinned = $null
 if (-not $SiblingLibs -and -not ($LibGlass -and $Library)) {
     if (-not (Test-Path -LiteralPath $LibAt)) { throw "Use-LibAt.ps1 not found at $LibAt (deploy -SiblingLibs for the sibling checkouts)" }
     Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor DarkGray
+    $passed = @{}
+    if ($LibGlass) { $passed.LIBGLASS = $LibGlass }
+    if ($Library) { $passed.LIBGROUPBUFFS = $Library }
+    $saved = @{}
+    foreach ($name in $passed.Keys) {
+        $saved[$name] = [Environment]::GetEnvironmentVariable($name)
+        [Environment]::SetEnvironmentVariable($name, $passed[$name])
+    }
     $global:LASTEXITCODE = 0
     try { $pinned = & $LibAt -Repo $RepoRoot -Pin -KeepSet -PassThru }
     catch { throw "the .pkgmeta pins could not be resolved, nothing was deployed: $($_.Exception.Message)" }
+    finally {
+        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+    }
     if ($LASTEXITCODE -ne 0 -or -not ($pinned -is [System.Collections.IDictionary])) {
         throw "the .pkgmeta pins could not be resolved (Use-LibAt.ps1 exit $LASTEXITCODE), nothing was deployed"
     }
