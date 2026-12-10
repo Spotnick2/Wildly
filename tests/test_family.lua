@@ -159,4 +159,30 @@ for _, case in ipairs(cases) do
     H.check(tostring(said):find("cannot start", 1, true) ~= nil, case.name .. ": saying Wildly cannot start")
 end
 
+-- The same partial install as the client loads it: every file the TOC lists
+-- after the bridge, in its order, but Family/Family.lua missing. Buffy's
+-- Druid.lua then finds no registry and registers nothing, without a Lua error
+-- of its own (Buffy#101, Codex on #81), and the adapter says it once.
+do
+    local ns, before, frames, errors = {}, #WoW.messages, 0, {}
+    CreateFrame = function(...) frames = frames + 1 return realCreateFrame(...) end
+    local loaded = 0
+    for _, file in ipairs(H.tocFiles()) do
+        if file ~= "WildlyCompat.lua" and file ~= "Family/Family.lua" then
+            local ok, why = loadWith(ns, file)
+            if not ok then errors[#errors + 1] = file .. ": " .. tostring(why) end
+            loaded = loaded + 1
+        end
+    end
+    CreateFrame = realCreateFrame
+    H.eq(loaded, 4, "Druid.lua, the adapter, the config and the addon load, in the TOC's order")
+    H.eq(#errors, 0, "Family.lua missing: no Lua error from any file: " .. table.concat(errors, "; "))
+    H.eq(ns.family, nil, "Druid.lua registered nothing")
+    H.eq(ns.druid, nil, "and no recipe was built")
+    H.eq(frames, 0, "no frames")
+    H.eq(#WoW.messages, before + 1, "one line in chat")
+    H.check(tostring(WoW.messages[#WoW.messages]):find("cannot start", 1, true) ~= nil,
+        "saying Wildly cannot start")
+end
+
 H.done("test_family")
