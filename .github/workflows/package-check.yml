@@ -61,7 +61,14 @@ jobs:
       # The test scaffolding at the commit tests/kit.pin names (WowTestKit's
       # README, step 5). LibGroupBuffs' shared stub loads it through
       # tests/kit.lua, which reads WOWTESTKIT.
+      #
+      # This step and the three after it test the source, and are skipped on a
+      # manual retry of an existing tag (inputs.tag): that tag's own push run
+      # already tested it, and a tag older than one of them (verify_family.sh
+      # came with #75) would stop here before reaching the packaging it is
+      # retried for (Buffy #88's hand-off).
       - name: Fetch WowTestKit at its pin
+        if: inputs.tag == ''
         run: |
           bash tests/fetch_kit.sh "$RUNNER_TEMP/WowTestKit"
           echo "WOWTESTKIT=$RUNNER_TEMP/WowTestKit" >> "$GITHUB_ENV"
@@ -69,6 +76,7 @@ jobs:
       # Wildly's files and LibGroupBuffs'. LibGlass is checked in its own
       # repository, and every test loads it first.
       - name: Syntax-check the Lua
+        if: inputs.tag == ''
         run: |
           # tests/libfiles.lua is the one reader of the libraries' XML; the
           # harness, run.ps1 and deploy.ps1 use it too.
@@ -80,6 +88,7 @@ jobs:
             $(printf '%s\n' $files | sed "s|^|$LIBGROUPBUFFS/|")
 
       - name: Unit tests
+        if: inputs.tag == ''
         run: |
           for f in tests/test_*.lua; do
             echo "-- $f"
@@ -93,6 +102,7 @@ jobs:
       # extra or edited Family/ file fails here. Never edit Family/ in Wildly:
       # re-export from Buffy instead.
       - name: Family/ is Buffy's, at family.pin
+        if: inputs.tag == ''
         run: bash tests/verify_family.sh
 
       # On a manual run GITHUB_REF is main, and the packager names the build
@@ -115,78 +125,33 @@ jobs:
         with:
           args: -d
 
-      # Local tests read the libraries from sibling checkouts, so they cannot
-      # prove a package carries them. Assert the zip's SHAPE instead: an exact
-      # allowlist, not a denylist. Wildly's TOC and every Lua file it loads;
-      # under Libs/LibGroupBuffs-1.0 its XML, every file the XML loads and
-      # LICENSE; under Libs/LibGlass-1.0 the same plus its textures - NOTHING
-      # else (a library's tests or notes, or a new file, fail here instead of
-      # shipping). The library lists come from tests/libfiles.lua, read from
-      # the pinned checkouts.
+      # Buffy's package validator (tests/check_package.py, copied unchanged,
+      # Buffy #88; Wildly #82). The zip must be exactly:
+      #   * Wildly.toc, equal to the source TOC with only the version filled in
+      #     (the tag's, on a tag build);
+      #   * every file the TOC loads outside Libs/, equal to its git blob here,
+      #     Buffy's Family/ recipe included;
+      #   * tests/package.txt's extras (none for Wildly);
+      #   * both libraries' shipped files (tests/libfiles.lua, plus LICENSE),
+      #     equal to the checkouts at the .pkgmeta pins.
+      # Nothing missing, nothing extra; text compared with CRLF read as LF.
+      # Like release_files.sh, it runs from the workflow's own commit, so a
+      # manual retry of an older tag is checked by today's validator. A tag
+      # from before tests/package.txt gets the workflow commit's list.
       #
       # This is the BigWigs packager's zip. Releases are built by CurseForge's
       # own packager from the tag webhook, which CI cannot run - so the
-      # published file is checked by hand after each release (AGENTS.md,
-      # Releasing).
-      - name: The package is exactly the addon and its two libraries
+      # published file is checked with the same validator after each release
+      # (AGENTS.md, Releasing).
+      - name: The package is the addon at this commit and its pinned libraries
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
         run: |
-          zip=$(ls .release/*.zip | head -1)
-          rm -rf unpacked && mkdir unpacked && unzip -q "$zip" -d unpacked
-          gb=Wildly/Libs/LibGroupBuffs-1.0
-          glass=Wildly/Libs/LibGlass-1.0
-          set -o pipefail
-          {
-            echo Wildly/Wildly.toc
-            tr -d '\r' < Wildly.toc | grep -v '^#' | grep '\.lua$' | sed 's|^|Wildly/|'
-            lua5.1 tests/libfiles.lua "$LIBGROUPBUFFS" ship "$LIBGLASS" | sed "s|^|$gb/|"
-            echo "$gb/LICENSE"
-            lua5.1 tests/libfiles.lua --glass "$LIBGLASS" ship | sed "s|^|$glass/|"
-          } | sort > expected.txt
-          (cd unpacked && find . -type f | sed 's|^\./||' | sort) > actual.txt
-          echo "LibGroupBuffs files expected: $(grep -c "^$gb/" expected.txt)"
-          echo "LibGlass files expected: $(grep -c "^$glass/" expected.txt) ($(grep -c "^$glass/Media/" expected.txt) textures)"
-          if ! diff -u expected.txt actual.txt; then
-            echo "the package differs from the addon + its libraries (- missing, + extra)"
-            exit 1
-          fi
-          # And the packaged LibGroupBuffs finds every texture it draws in the
-          # packaged LibGlass, at the paths the client will load.
-          lua5.1 tests/libfiles.lua "unpacked/$gb" load "unpacked/$glass" > /dev/null
-
-      # The packager fetched its own copies of the libraries; prove it embedded
-      # the pinned commits' content (the same files the tests just ran
-      # against). Its text filter rewrites .lua/.xml with CRLF (release.sh:
-      # line_ending defaults to "dos"), so those compare with CRs stripped;
-      # everything else (textures, LICENSE) must match byte for byte.
-      - name: The packaged libraries are the pinned commits
-        run: |
-          bad=0
-          check() {
-            local packaged=$1 pinned=$2
-            while read -r f; do
-              case "$f" in
-                *.lua|*.xml) cmp -s <(tr -d '\r' < "$packaged/$f") <(tr -d '\r' < "$pinned/$f") ;;
-                *) cmp -s "$packaged/$f" "$pinned/$f" ;;
-              esac || { echo "differs from the pinned checkout: $packaged/$f"; bad=1; }
-            done < <(cd "$packaged" && find . -type f | sed 's|^\./||')
-          }
-          check unpacked/Wildly/Libs/LibGroupBuffs-1.0 "$LIBGROUPBUFFS"
-          check unpacked/Wildly/Libs/LibGlass-1.0 "$LIBGLASS"
-          test "$bad" -eq 0
-
-      # And Wildly's own files, Buffy's Family/ recipe among them, are the ones
-      # just tested, and for Family/ the ones verify_family.sh proved are
-      # Buffy's (#75): compared with CRs stripped, the packager's allowance.
-      # The allowlist above already holds the package to exactly these paths.
-      - name: The packaged addon files are the repository's
-        run: |
-          bad=0
-          for f in $(tr -d '\r' < Wildly.toc | grep -E '^[^#].*[.]lua$'); do
-            cmp -s <(tr -d '\r' < "unpacked/Wildly/$f") <(tr -d '\r' < "$f") \
-              || { echo "differs from the repository: Wildly/$f"; bad=1; }
-          done
-          test -f unpacked/Wildly/Family/Family.lua || { echo "no Family/ in the package"; bad=1; }
-          test "$bad" -eq 0
+          git show "$GITHUB_SHA:tests/check_package.py" > "$RUNNER_TEMP/check_package.py"
+          git show "$GITHUB_SHA:tests/package.txt" > "$RUNNER_TEMP/package.txt"
+          set -- --repo . --lua lua5.1 --extras "$RUNNER_TEMP/package.txt"
+          if [ -n "$VERSION" ]; then set -- "$@" --version "$VERSION"; fi
+          python3 "$RUNNER_TEMP/check_package.py" .release/*.zip "$@"
 
       # What a tag publishes next to the zip, from the tag's own CHANGELOG.md,
       # built on every run so a changelog heading or TOC field that breaks it

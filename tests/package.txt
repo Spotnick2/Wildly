@@ -1,0 +1,2 @@
+# Files Wildly ships that Wildly.toc does not load (tests/check_package.py, Buffy #88).
+# One path per line. None: .pkgmeta ignores LICENSE, the docs, tests and family.pin.
