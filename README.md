@@ -19,8 +19,10 @@ This is the **World of Warcraft: Forever** edition (client 1.60.1, Interface `16
 > stays available on CurseForge for the Anniversary game version. The Anniversary line is no longer
 > being developed.
 
-Wildly shares its engine and window with **Priestly** through the
-[LibGroupBuffs](https://github.com/Spotnick2/LibGroupBuffs) library, so a fix to one reaches both.
+Wildly shares its engine and window with **Buffy**, **Magely** and **Priestly** through the
+[LibGroupBuffs](https://github.com/Spotnick2/LibGroupBuffs) library, and its Druid rules (which
+buffs it tracks, who Thorns covers, the Gift reagent) with Buffy, so a fix reaches each addon that
+uses it.
 
 ---
 
@@ -138,4 +140,4 @@ any it could not read flagged. Typing
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+MIT - see [LICENSE](https://github.com/Spotnick2/Wildly/blob/main/LICENSE).
