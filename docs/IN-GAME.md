@@ -4,6 +4,33 @@ What has been checked in the real client, by build. The full in-game checklist i
 (Validation). Until a pass covers all of it, record each partial check here, including what it does
 **not** cover.
 
+## 71346: `main` after #80 and #81, Druid check with Buffy loaded (2026-12-10)
+
+The first check of Wildly on Buffy's Druid recipe (#75, PR #81) and of #68 (PR #80: no build
+notice, durations kept per Interface, LibGroupBuffs r40), run with Buffy loaded in the same
+client (Spotnick2/Buffy#86's coexistence check).
+
+- **Client:** 1.60.1.71346 (Interface 16001), enUS.
+- **Character:** Drucida-Komakino (SPOTNICK3).
+- **Addon:** `main` at `b53b5b7`, deployed with `Tools/deploy.ps1` as `dev`, libraries at the
+  pins: LibGroupBuffs r40 and LibGlass r13. `Family/` is Buffy 177fe34. Buffy was loaded beside
+  it, with its own window.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Loads, no errors, alongside Buffy | ✅ | The owner: "works fine". Bugsy, both accounts, last 3 sessions (newest saved 10:19): nothing under `AddOns/Wildly/` or `AddOns/Buffy/`. |
+| The window reads live buffs from the recipe | ✅ (owner-reported) | Wildly's and Buffy's windows showed the same rows and timers, each with its own title: Mark of the Wild 59:54, Thorns 9:56. |
+| The duration cache moves to an Interface stamp (#68) | ✅ | The cache keyed by `build = "70959"` was replaced: `WildlyDB.learnedDurations`, saved at 10:20:47, is stamped `interface = 16001` and holds both durations, relearned: Mark of the Wild 3600, Thorns 600. This is the migration path only. |
+| No build recorded (#68) | ✅ | `WildlySVCheck` holds only `svLoadCheck` (build 71346, `loads = true`, 10:19:57): no `seenBuild`. |
+| No saved-data change from the recipe (#81) | ✅ | `WildlyDB` holds the same keys as before: none of Buffy's extra Druid defaults (`growDirection`, `autoBuyGift`, ...) were seeded. |
+
+**Not covered:** each Thorns mode switched in game, Gift of the Wild and its reagent counter, a
+group, combat, and persistence across a full exit. Nor the cache's reuse on a later build with the
+same Interface: this run replaced an old cache, so it can't show an `interface = 16001` cache kept
+(the unit tests cover that, #80). The login chat wasn't recorded line by line, so
+"no build line" rests on the owner's "works fine" and the code (#80's tests), not on a read of the
+chat.
+
 ## 70959: `main` before the release, Druid smoke check (2026-11-18, evening)
 
 The same check on the code the next release ships, after LibGlass r13 (#63) and LibGroupBuffs r36

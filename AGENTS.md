@@ -58,8 +58,8 @@ The port lands in slices, one issue and PR each:
 
 Slices 1 to 4 are done and **v1.0.0 is the first Forever release** (slice 5). The in-game pass
 had no Druid available, so it was handed to players and testers, and the release notes say so:
-**no Wildly build has been verified in game yet.** The first check since is a solo, out-of-combat
-smoke check on 70959 (`docs/IN-GAME.md`). The unmeasured items below and the rest of the in-game
+**no Wildly build has been verified in game yet.** The checks since are solo, out-of-combat smoke
+checks on 70959 and 71346 (`docs/IN-GAME.md`). The unmeasured items below and the rest of the in-game
 checklist under Validation are the open work. Record what is measured in `docs/`, and delete this
 section once a pass has been done.
 
@@ -349,10 +349,11 @@ and Mangle are TBC spells.
 69977.** Through 69977 nothing loaded back, per-character included (Priestly's `AGENTS.md` and
 `docs/FOREVER-PROBE.md` section 11). 70009 fixed it, measured by two addons on two accounts across a
 full exit (shared notes, `PORTING-TBC-TO-FOREVER.md` section 0). CVars have not been re-measured on
-70009. The last check in game was the owner's Druid smoke check on 70959 (2026-11-18, #57,
-`docs/IN-GAME.md`): Wildly loaded and wrote its settings (persistence across a full exit was not
-checked), its window read Mark and Thorns live, and the Mark row cast, solo and out of combat.
-Combat and groups were not checked. The last full re-measure (`/pprobe` in a fight, the full-exit
+70009. The last check in game was on 71346 (2026-12-10, `docs/IN-GAME.md`), on Buffy's Druid
+recipe with Buffy loaded beside it: Wildly loaded with no error, read Mark and Thorns live, and
+moved its duration cache from the old build stamp to the Interface, with no `seenBuild` (the cache's reuse on a later build is unit-tested only). Before it, the owner's Druid
+smoke check on 70959 (2026-11-18, #57) saw the Mark row cast, solo and out of combat. Combat,
+groups, the Thorns modes in game and persistence across a full exit were checked in neither. The last full re-measure (`/pprobe` in a fight, the full-exit
 SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
 working but keep the addon survivable if a later patch breaks it again: the library's
 `svLoadCheck` marker is what catches a regression. The shared stub at r40 still models 70338, so
