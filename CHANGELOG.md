@@ -6,7 +6,7 @@
 - Wildly keeps the buff durations it has learned until the game's Interface version changes.
   Before, it relearned them at every client build, and the game updates twice a week. The
   first time you play this version, it relearns them once.
-- Uses LibGroupBuffs-1.0 r40.
+- Uses LibGroupBuffs-1.0 r42 (was r39). LibGlass is still r13.
 - Wildly's Druid rules (which buffs it tracks, who Thorns covers, the Gift reagent) now come from
   the code Buffy shares with it, so a fix to them reaches both addons. Nothing changes in game,
   and your settings are kept as they are.
