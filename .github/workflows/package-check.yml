@@ -179,6 +179,19 @@ jobs:
           if [ -n "$VERSION" ]; then set -- "$@" --version "$VERSION"; fi
           python3 "$RUNNER_TEMP/check_package.py" .release/*.zip "$@"
 
+      # The validator finds the textures LibGroupBuffs draws in the pinned
+      # LibGlass checkout, while the zip's LibGlass files are LibGlass's own
+      # ship list. A texture a later pin keeps on disk but no longer lists would
+      # pass there and still be missing from the zip. So read the PACKAGED
+      # pair, at the paths the client loads: LibGroupBuffs must find every
+      # texture it draws in the packaged LibGlass (Codex on #83; the check the
+      # old "exactly the addon" step ended with).
+      - name: The packaged LibGroupBuffs finds its textures in the packaged LibGlass
+        run: |
+          rm -rf unpacked && mkdir unpacked && unzip -q .release/*.zip -d unpacked
+          lua5.1 tests/libfiles.lua unpacked/Wildly/Libs/LibGroupBuffs-1.0 load \
+            unpacked/Wildly/Libs/LibGlass-1.0 > /dev/null
+
       # What a tag publishes next to the zip, from the tag's own CHANGELOG.md,
       # built on every run so a changelog heading or TOC field that breaks it
       # fails on the pull request. Off a tag there is no tag section, so it
