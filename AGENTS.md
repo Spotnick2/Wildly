@@ -565,7 +565,10 @@ history), and send the whole `CHANGELOG.md` to GitHub and Wago. `package-check.y
 **To publish a tag again** where one target failed (Wago didn't list the patch yet, a network
 error): Actions → Package check → Run workflow **from `main`**, with the tag and `github` or `wago`.
 `check` rebuilds the **tag's** tree, notes included; a fixed changelog on `main` doesn't change
-them. If another tag points at the same commit (an alpha promoted without a code change), `check`
+them. It skips the tests (the tag's push ran them), so its first step requires that the tag's own
+push run of this workflow has a passing `check` job; a tag whose tests failed, or one older than
+GitHub's run retention, is refused (make a new tag). The package validator still runs, from
+`main`'s copy. If another tag points at the same commit (an alpha promoted without a code change), `check`
 drops it from its checkout so the zip carries the requested tag's version. A second `github` run
 completes a release an earlier run left unfinished: the release stays a draft until the zip and
 `release.json` are both up, and a retry reuses it and deletes unfinished assets. It keeps a zip
