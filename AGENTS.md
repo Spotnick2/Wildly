@@ -351,7 +351,7 @@ and Mangle are TBC spells.
 full exit (shared notes, `PORTING-TBC-TO-FOREVER.md` section 0). CVars have not been re-measured on
 70009. The last check in game was on 71346 (2026-12-10, `docs/IN-GAME.md`), on Buffy's Druid
 recipe with Buffy loaded beside it: Wildly loaded with no error, read Mark and Thorns live, and
-saved its durations stamped with the Interface and no `seenBuild`. Before it, the owner's Druid
+moved its duration cache from the old build stamp to the Interface, with no `seenBuild` (the cache's reuse on a later build is unit-tested only). Before it, the owner's Druid
 smoke check on 70959 (2026-11-18, #57) saw the Mark row cast, solo and out of combat. Combat,
 groups, the Thorns modes in game and persistence across a full exit were checked in neither. The last full re-measure (`/pprobe` in a fight, the full-exit
 SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
