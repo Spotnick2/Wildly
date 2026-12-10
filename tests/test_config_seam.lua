@@ -30,7 +30,7 @@ runAsVersion("dev")
 -- build rather than a build the host names, so nothing below depends on WHICH
 -- build BROKEN is.
 local BROKEN = "69977"   -- a test fixture: "a build older than the one running"
-local CLIENT = "70338"   -- the client modeled by the pinned r40 shared stub
+local CLIENT = "70338"   -- the client modeled by the pinned r42 shared stub
 local FIXED = "70123"    -- any build other than the two above
 
 -- No build constant at all (#68): a new build with the same Interface is a

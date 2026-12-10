@@ -356,7 +356,7 @@ smoke check on 70959 (2026-11-18, #57) saw the Mark row cast, solo and out of co
 groups, the Thorns modes in game and persistence across a full exit were checked in neither. The last full re-measure (`/pprobe` in a fight, the full-exit
 SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
 working but keep the addon survivable if a later patch breaks it again: the library's
-`svLoadCheck` marker is what catches a regression. The shared stub at r40 still models 70338, so
+`svLoadCheck` marker is what catches a regression. The shared stub at r42 still models 70338, so
 `CLIENT` in `tests/test_config_seam.lua` stays 70338 until the pin moves to a library release
 that models a newer client.
 

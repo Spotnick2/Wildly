@@ -29,9 +29,10 @@ Wildly = Wildly or {}
 -- LibGlass's per-language font. r39 adds refusal memory (#97), which Wildly
 -- opts into guarded by `ui.RefusalEvents`. r40 retires the build watch (#101):
 -- Settings no longer needs measuredOnBuild, which Wildly stopped passing (#68).
--- Keep this equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks
--- that.
-local NEEDS_MINOR = 40
+-- r41 and r42 fix a minimized window's preview and its title; Wildly's window
+-- minimizes but has no preview, so nothing changes in it. Keep this equal to
+-- the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
+local NEEDS_MINOR = 42
 
 -- Wildly's own record of the events this client rejected, for
 -- `/dump Wildly.eventFailures`. The library also keeps it, as
