@@ -12,5 +12,8 @@
 Libs\LibGlass-1.0\LibGlass-1.0.xml
 Libs\LibGroupBuffs-1.0\LibGroupBuffs-1.0.xml
 WildlyCompat.lua
+Family/Family.lua
+Family/Druid.lua
+WildlyFamily.lua
 WildlyConfig.lua
 Wildly.lua

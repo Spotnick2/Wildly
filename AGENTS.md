@@ -75,18 +75,30 @@ this section is deleted. Update this section as slices land, and delete it when 
   reporter for everything the library says (rejected events, the settings checks), and words a
   refusal for the player by `lib:Refusal`'s code (r28), never by the error's text. No API code
   lives here.
-- `WildlyConfig.lua` — options panel, defaults, the Thorns mode, exported config helpers.
-- `Wildly.lua` — `DEFS`, the Thorns member filter, the reagent footer items, the spec icon and
-  colours, event handling, slash commands and the test seam. Everything else is LibGroupBuffs
+- `Family/Family.lua`, `Family/Druid.lua` — **Buffy's** Druid recipe, a byte-for-byte copy at the
+  Buffy commit `family.pin` names (#75): `DEFS`, who each row covers (the Thorns modes, tanks,
+  pets), the Gift reagent footer, the spec icon and colours, what a valid Thorns mode is and when
+  a buff is on. **Never edit them here**; see "Who owns what".
+- `family.pin` — that Buffy commit and the files copied, written by Buffy's export script. Not
+  packaged.
+- `WildlyFamily.lua` — the adapter: builds the host the recipe reads settings through (`WildlyDB`,
+  live) and calls the recipe once, into the addon's private table (`ns.druid`), never a global.
+- `WildlyConfig.lua` — options panel, `WildlyDB`'s defaults and every write to it, the Thorns
+  repair at login (by the recipe's rule), exported config helpers.
+- `Wildly.lua` — the engine and the window built from the recipe, the title and chat text, event
+  handling, slash commands and the test seam. Everything else is LibGroupBuffs
   (one runtime file since r26, `LibGroupBuffs.lua`): the buff logic (aura cache, roster, stats,
   targeting, click mapping, `UNIT_AURA` filtering) and the window (rows, popover, secure
   buttons, dragging, ticker, what combat defers), drawn with LibGlass-1.0's glass. A change to
   how buffs are read, targeted or drawn belongs in the library, not here.
 - `tests/` — Lua 5.1 unit tests, no game client. See `tests/README.md`.
-- `Tools/deploy.ps1` — deploy to the local Forever AddOns folder, both libraries included
-  (LibGlass by its own `Tools/deploy.ps1`, first), each at its `.pkgmeta` pin by default.
-- `.github/workflows/package-check.yml` — tests against the pinned libraries, a dry-run package,
-  and a check that the zip is exactly the addon and both libraries at their pins. On a tag it then
+- `Tools/deploy.ps1` — deploy to the local Forever AddOns folder: Wildly's files as the TOC lists
+  them, `Family/` included (a file the TOC names but the repository lacks stops it before anything
+  is copied, and a file it no longer names is removed), and both libraries (LibGlass by its own
+  `Tools/deploy.ps1`, first), each at its `.pkgmeta` pin by default.
+- `.github/workflows/package-check.yml` — tests against the pinned libraries, `Family/` checked
+  against Buffy at `family.pin`, a dry-run package, and a check that the zip is exactly the addon
+  (its files the repository's) and both libraries at their pins. On a tag it then
   publishes that zip as a GitHub Release and on Wago Addons (see Releasing).
 - `tests/release_files.sh` — the tag's release notes and `release.json`, for those two jobs.
 - `.pkgmeta`, `README.md`, `CHANGELOG.md`, `LICENSE` — packaging and user-facing material.
@@ -150,14 +162,27 @@ merged in Spotnick2/Buffy#90). In short:
 So a Druid rule is changed in Buffy first, and a fix found here is filed on Buffy or made there
 first. Wildly picks it up through its own pin, in its own PR.
 
-**Until Spotnick2/Wildly#75 lands**, Wildly's Druid rules are its own implementation, in
-`Wildly.lua` and `WildlyConfig.lua`, and not a copy of Buffy's recipe
-([`Family/Druid.lua`](https://github.com/Spotnick2/Buffy/blob/main/Family/Druid.lua)). The two
-differ in where things live: Wildly resolves the Thorns mode in `WildlyConfig.lua`, while Buffy's
-recipe brings its own normalizer. A Druid behaviour change goes to both: the Wildly fix here, and
-the same behaviour in Buffy's recipe, as its own Buffy PR. After #75, `Family/` is a byte-for-byte copy of Buffy's at the commit `family.pin`
-names, checked by CI: never edit it here. The adapter maps `WildlyDB`'s existing keys onto what
-the recipe reads, and seeds only the keys `WildlyDB` already stores.
+**Since #75, `Family/` is Buffy's.** `Family/Family.lua` and `Family/Druid.lua` are a
+byte-for-byte copy of Buffy's at the commit `family.pin` names. CI's `tests/verify_family.sh`
+(Buffy's checker, exported with them) fails on a missing, extra or edited file, or a commit that
+isn't on Buffy's `main`. `.gitattributes` stores them with LF, because the check compares git
+blobs. **Never edit `Family/` here.** To take a newer recipe:
+1. From Buffy's checkout: `bash Tools/family/export.sh ../Wildly DRUID`. It rewrites `Family/`,
+   `family.pin` and `tests/verify_family.sh`, and commits nothing.
+2. Run the suite. `tests/test_family.lua` holds Wildly to what its players see: its defaults
+   equal to the recipe's for the keys `WildlyDB` stores, and a scripted session over five
+   `WildlyDB` fixtures giving exactly `tests/family_parity_5ab01d3.txt`, recorded on Wildly
+   before #75. A difference there is a change players will see: check it, and record the new
+   text only with the reason in the PR.
+3. One Wildly PR: the pin bump and whatever the adapter needs.
+
+The adapter, `WildlyFamily.lua`, gives the recipe a host: `Get` reads `WildlyDB` live (nil before
+it exists, and the recipe applies its own fallbacks), `IsBuffEnabled` is `Wildly_IsBuffEnabled`,
+and `API` is `Wildly.API`. It refuses a recipe interface (`ns.family.API`) other than the one it
+was written for, says so once in chat, and `WildlyConfig.lua` and `Wildly.lua` then stop at their
+first line, as they do for a missing library. The recipe has more defaults than Wildly (Buffy's
+`growDirection`, `autoBuyGift`, `giftTarget`, `showReagents`, `frameScale`). `WildlyDB` stores
+none of them, and `DEFAULTS` stays Wildly's own list.
 
 Load order from `Wildly.toc`:
 
@@ -170,11 +195,19 @@ Load order from `Wildly.toc`:
    nothing), LibGlass missing (reinstall Wildly) or half-loaded (as the first), or a copy below the
    floor (both versions named, since nothing crashed). Anything else `New` throws, and a code this
    build does not know, is "failed to load completely". `New`'s own text goes only into the
-   developers' `error()`, as `lib:New said: …`. `WildlyConfig.lua` and `Wildly.lua` return early
-   when `Wildly.API` is nil, so a broken library is one message, not a cascade.
-4. `WildlyConfig.lua` — `WildlyDB` defaults, the settings object, the options panel and the
+   developers' `error()`, as `lib:New said: …`. `WildlyFamily.lua`, `WildlyConfig.lua` and
+   `Wildly.lua` return early when `Wildly.API` is nil, so a broken library is one message, not a
+   cascade.
+4. `Family/Family.lua` — Buffy's: creates `ns.family` (the recipe interface, `API = 1`) in the
+   private table the client gives each of Wildly's files.
+5. `Family/Druid.lua` — Buffy's: registers the Druid recipe there, as a factory.
+6. `WildlyFamily.lua` — calls it with Wildly's host, into `ns.druid`.
+7. `WildlyConfig.lua` — `WildlyDB` defaults, the settings object, the options panel and the
    `Wildly_*` config helpers.
-5. `Wildly.lua` — the host.
+8. `Wildly.lua` — the host.
+
+The TOC gives the `Family/` paths with `/`: the client reads either, and the tests, the deploy and
+CI's package check take the TOC's paths as they are.
 
 Constructors go through the instance and are dot-called: `Wildly.GB.Engine(host)`,
 `Wildly.GB.UI(host)`, `Wildly.GB.Visibility(spec)`, `Wildly.GB.Settings(spec)`, with `owner` and

@@ -1,0 +1,376 @@
+== v1.1.2 character
+{
+  after = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "self"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markDuration = 1800
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = true
+    thornsCovers = "player"
+    thornsEnabled = true
+    thornsMode = "self"
+    trackPets = true
+  }
+  atLogin = {
+    reads = {
+      alpha = 0.95999999999999996
+      border = "1,0.49,0.04,0.85"
+      clickHints = true
+      effectiveMode = "tanks"
+      footer = "17026"
+      icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+      locked = false
+      markCovers = "party1,party2,partypet2,player"
+      markEnabled = true
+      popoverSide = "auto"
+      showSolo = true
+      thornsCovers = "party1"
+      thornsEnabled = true
+      thornsMode = "default"
+      trackPets = true
+    }
+    reported = ""
+  }
+  everyone = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "everyone"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = true
+    thornsCovers = "party1,party2,partypet2,pet,player"
+    thornsEnabled = true
+    thornsMode = "everyone"
+    trackPets = true
+  }
+  saved = {
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Mark of the Wild = 1800
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = true
+    svLoadCheck = {
+      build = "70959"
+      loads = true
+      stamp = "2026-11-19 12:35:44"
+    }
+    thornsMode = "self"
+    trackMark = true
+    trackPets = true
+    visible = true
+  }
+}
+== changed settings
+{
+  after = {
+    alpha = 0.55000000000000004
+    border = "1,0.49,0.04,0.85"
+    clickHints = false
+    effectiveMode = "self"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = true
+    markCovers = "party1,party2,partypet2,player"
+    markDuration = 1800
+    markEnabled = true
+    popoverSide = "left"
+    showSolo = false
+    thornsCovers = "player"
+    thornsEnabled = true
+    thornsMode = "self"
+    trackPets = false
+  }
+  atLogin = {
+    reads = {
+      alpha = 0.55000000000000004
+      border = "1,0.49,0.04,0.85"
+      clickHints = false
+      effectiveMode = "tanks"
+      footer = ""
+      icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+      locked = true
+      markCovers = "party1,party2,partypet2,player"
+      markDuration = 1800
+      markEnabled = false
+      popoverSide = "left"
+      showSolo = false
+      thornsCovers = "party1"
+      thornsEnabled = true
+      thornsMode = "tanks"
+      trackPets = false
+    }
+    reported = ""
+  }
+  everyone = {
+    alpha = 0.55000000000000004
+    border = "1,0.49,0.04,0.85"
+    clickHints = false
+    effectiveMode = "everyone"
+    footer = ""
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = true
+    markCovers = "party1,party2,partypet2,player"
+    markDuration = 1800
+    markEnabled = false
+    popoverSide = "left"
+    showSolo = false
+    thornsCovers = "party1,party2,player"
+    thornsEnabled = true
+    thornsMode = "everyone"
+    trackPets = false
+  }
+  saved = {
+    frameAlpha = 0.55000000000000004
+    learnedDurations = {
+      Mark of the Wild = 1800
+      Thorns = 600
+      interface = 16001
+    }
+    lockFrame = true
+    popoverSide = "left"
+    pos = {
+      point = "TOPLEFT"
+      relPoint = "TOPLEFT"
+      x = 412.5
+      y = -233
+    }
+    showClickHints = false
+    showSolo = false
+    thornsMode = "self"
+    trackMark = true
+    trackPets = false
+    visible = false
+  }
+}
+== unknown Thorns mode
+{
+  after = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "self"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markDuration = 1800
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = false
+    thornsCovers = "player"
+    thornsEnabled = true
+    thornsMode = "self"
+    trackPets = true
+  }
+  atLogin = {
+    reads = {
+      alpha = 0.95999999999999996
+      border = "1,0.49,0.04,0.85"
+      clickHints = true
+      effectiveMode = "tanks"
+      footer = "17026"
+      icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+      locked = false
+      markCovers = "party1,party2,partypet2,player"
+      markEnabled = true
+      popoverSide = "auto"
+      showSolo = false
+      thornsCovers = "party1"
+      thornsEnabled = true
+      thornsMode = "default"
+      trackPets = true
+    }
+    reported = "frameAlpha,lockFrame,popoverSide,showClickHints,thornsMode,trackPets"
+  }
+  everyone = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "everyone"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = false
+    thornsCovers = "party1,party2,partypet2,pet,player"
+    thornsEnabled = true
+    thornsMode = "everyone"
+    trackPets = true
+  }
+  saved = {
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Mark of the Wild = 1800
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = false
+    thornsMode = "self"
+    trackMark = true
+    trackPets = true
+  }
+}
+== Thorns disabled
+{
+  after = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "self"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markDuration = 1800
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = false
+    thornsCovers = "player"
+    thornsEnabled = true
+    thornsMode = "self"
+    trackPets = true
+  }
+  atLogin = {
+    reads = {
+      alpha = 0.95999999999999996
+      border = "1,0.49,0.04,0.85"
+      clickHints = true
+      effectiveMode = "disabled"
+      footer = "17026"
+      icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+      locked = false
+      markCovers = "party1,party2,partypet2,player"
+      markEnabled = true
+      popoverSide = "auto"
+      showSolo = false
+      thornsCovers = "party1"
+      thornsEnabled = false
+      thornsMode = "disabled"
+      trackPets = true
+    }
+    reported = "frameAlpha,lockFrame,popoverSide,showClickHints,showSolo,trackMark"
+  }
+  everyone = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "everyone"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = false
+    thornsCovers = "party1,party2,partypet2,pet,player"
+    thornsEnabled = true
+    thornsMode = "everyone"
+    trackPets = true
+  }
+  saved = {
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Mark of the Wild = 1800
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = false
+    thornsMode = "self"
+    trackMark = true
+    trackPets = true
+  }
+}
+== first login
+{
+  after = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "self"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markDuration = 1800
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = false
+    thornsCovers = "player"
+    thornsEnabled = true
+    thornsMode = "self"
+    trackPets = true
+  }
+  atLogin = {
+    reads = {
+      alpha = 0.95999999999999996
+      border = "1,0.49,0.04,0.85"
+      clickHints = true
+      effectiveMode = "tanks"
+      footer = "17026"
+      icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+      locked = false
+      markCovers = "party1,party2,partypet2,player"
+      markEnabled = true
+      popoverSide = "auto"
+      showSolo = false
+      thornsCovers = "party1"
+      thornsEnabled = true
+      thornsMode = "default"
+      trackPets = true
+    }
+    reported = "frameAlpha,lockFrame,popoverSide,showClickHints,showSolo,thornsMode,trackMark,trackPets"
+  }
+  everyone = {
+    alpha = 0.95999999999999996
+    border = "1,0.49,0.04,0.85"
+    clickHints = true
+    effectiveMode = "everyone"
+    footer = "17026"
+    icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation"
+    locked = false
+    markCovers = "party1,party2,partypet2,player"
+    markEnabled = true
+    popoverSide = "auto"
+    showSolo = false
+    thornsCovers = "party1,party2,partypet2,pet,player"
+    thornsEnabled = true
+    thornsMode = "everyone"
+    trackPets = true
+  }
+  saved = {
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Mark of the Wild = 1800
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = false
+    thornsMode = "self"
+    trackMark = true
+    trackPets = true
+  }
+}

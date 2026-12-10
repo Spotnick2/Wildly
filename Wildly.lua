@@ -3,9 +3,10 @@
 -- World of Warcraft: Forever 1.60.1  ·  /wildly [show|hide|help]
 --
 -- Every removed/moved API goes through Wildly.API (WildlyCompat.lua). The
--- buff engine and the window are LibGroupBuffs-1.0's; this file supplies what
--- is Wildly's own: DEFS, the reagent footer, the spec icon and colours, and
--- when the window opens.
+-- buff engine and the window are LibGroupBuffs-1.0's, and the Druid rules
+-- (DEFS, who Thorns covers, the reagent footer, the spec icon and colours) are
+-- Buffy's recipe in Family/ (#75). This file is Wildly's own: its events, its
+-- slash commands, its words, and when the window opens.
 --
 -- Main frame rows (per group, per buff):
 --   [Icon] [██████████████  2  27:54]   ← left-click = Gift of the Wild, or
@@ -16,15 +17,22 @@
 -- Thorns has no group form, so both clicks cast Thorns.
 -- ============================================================================
 
-local addonName = "Wildly"
+local addonName, ns = ...
 
 -- ─── Compat layer (WildlyCompat.lua, loaded first) ───────────────────────────
 local API = Wildly.API
 
 -- WildlyCompat.lua has already said in chat why Wildly cannot start if the
--- shared library is missing. Stop here rather than building half an addon and
--- failing further down, far from the cause.
-if not API then return end
+-- shared library is missing, and WildlyFamily.lua if its Druid rules are.
+-- Stop here rather than building half an addon and failing further down, far
+-- from the cause.
+if not API or not ns.druid then return end
+
+-- Buffy's Druid recipe (Family/Druid.lua, built for Wildly by
+-- WildlyFamily.lua, #75): the buffs, who the Thorns row covers, the spec icon,
+-- the colours and the Gift reagent. Wildly keeps its window, its events, its
+-- words and its saved data.
+local DRUID = ns.druid
 
 local VERSION = API.AddonVersion(addonName)
 
@@ -34,154 +42,34 @@ local VERSION = API.AddonVersion(addonName)
 -- popover lists, which is also how many pets share a pet row.
 local MAX_MEMBERS = 8
 
--- Library functions are looked up through API at call time, never copied into
--- a local when the file loads: API is shared with every addon that embeds
--- LibGroupBuffs, and a newer copy loading later upgrades it in place.
--- tests/test_bridge.lua fails on a new capture.
-local function ItemIcon(...) return API.ItemIcon(...) end
-local function KnowsSpell(...) return API.KnowsSpell(...) end
-
 -- The druid class icon: the spec icon when no spec spell is known, and a
 -- popover member whose class the client does not report.
-local DRUID_ICON = "Interface\\Icons\\ClassIcon_Druid"
+local DRUID_ICON = DRUID.icon
 
 -- ─── Buff definitions ────────────────────────────────────────────────────────
 --
--- Spell IDs are the source of truth: names are resolved from them at runtime
--- (locale-proof), with the enUS literals as the fallback when the client does
--- not know the spell at all. The IDs are the rank 1 spells; casting by name
--- casts the highest rank known.
---
--- `duration` is only a seed for the timer gradient. The real value is learned
--- from live auras, per spell name, because Forever's durations differ from
--- both TBC and Vanilla and are still moving during the beta.
-local DEFS = {
-    {
-        id          = "mark",
-        snglID      = 1126,
-        grpID       = 21849,
-        sngl        = "Mark of the Wild",
-        grp         = "Gift of the Wild",
-        fallbackIcon= "Interface\\Icons\\Spell_Nature_Regeneration",
-        duration    = 1800,
-    },
-    {
-        -- No group form: both clicks cast Thorns, which is what the TBC
-        -- `leftUsesSingle` flag did by hand.
-        id          = "thorns",
-        snglID      = 467,
-        sngl        = "Thorns",
-        fallbackIcon= "Interface\\Icons\\Spell_Nature_Thorns",
-        duration    = 600,
-    },
-}
+-- The recipe's, built fresh for Wildly: the engine writes into them (names,
+-- ranks, hasGroup) when spells refresh. Spell IDs are the source of truth,
+-- names resolved from them at runtime with the enUS literals as the fallback;
+-- `duration` is only a seed for the timer gradient, the real value learned
+-- from live auras (WildlyConfig.lua, per client Interface).
+local DEFS = DRUID.defs
 
--- The Mark of the Wild def, which the reagent and the help text ask about.
+-- The Mark of the Wild def, which the help text asks about.
 local MARK = DEFS[1]
 
--- ─── Who the Thorns row covers ──────────────────────────────────────────────
+-- ─── Who each row covers ────────────────────────────────────────────────────
 --
--- Thorns is a single-target buff worth keeping on whoever takes the hits, so
--- its row covers only the members its mode names. The engine calls this once
--- per row and uses the result for the stats, the targets, the popover and
--- the clicks alike, so they cannot disagree; an empty list means no row.
---
--- Two traps the TBC code fell into:
---   * "Is this me?" is UnitIsUnit, never `unit == "player"`: in a raid the
---     roster names you raidN.
---   * Never match a raid member by name. Characters have surnames here and
---     UnitName returns only the first name for anyone but the player, so two
---     raiders can share one. The main-tank role comes from GetRaidRosterInfo
---     by index, and belongs to the unit "raid"..index.
-
--- The engine tags every pet it gathers with a class of "PET" or
--- "PET_<owner's class>" (for its icon); no player class starts that way.
--- Thorns includes tracked pets only in Everyone mode.
-local function IsPet(member)
-    return type(member.class) == "string" and member.class:find("^PET") ~= nil
-end
-
--- The group's tanks, as a set of unit tokens: anyone whose role is TANK,
--- and in a raid the MAINTANK, read from GetRaidRosterInfo by index for the
--- unit "raid"..index. Built once and reused until the roster or a role
--- changes (ForgetTanks), because the engine asks per group per rebuild.
--- GetRaidRosterInfo's 10th value is the Retail shape, not yet measured here.
-local g_Tanks
-
-local function ForgetTanks() g_Tanks = nil end
-
-local PARTY_UNITS = { "player", "party1", "party2", "party3", "party4" }
-
-local function Tanks()
-    if g_Tanks then return g_Tanks end
-    local tanks = {}
-    if IsInRaid() then
-        for i = 1, GetNumGroupMembers() do
-            local unit = "raid" .. i
-            if UnitGroupRolesAssigned(unit) == "TANK"
-                or select(10, GetRaidRosterInfo(i)) == "MAINTANK"
-            then
-                tanks[unit] = true
-            end
-        end
-    else
-        for _, unit in ipairs(PARTY_UNITS) do
-            if UnitExists(unit) and UnitGroupRolesAssigned(unit) == "TANK" then
-                tanks[unit] = true
-            end
-        end
-    end
-    g_Tanks = tanks
-    return tanks
-end
-
-local function IsTank(unit) return Tanks()[unit] == true end
-
--- "default" is tanks when the group has any, and otherwise yourself. Roles
--- may well never be set on a client without LFG (unmeasured), and a party
--- losing its Thorns row for that would be worse than Thorns on you. Decided
--- over the whole group, not per subgroup: a raid with a main tank covers the
--- tank, not also you in every subgroup that has none.
-local function EffectiveMode()
-    local mode = Wildly_GetThornsMode()
-    if mode ~= "default" then return mode end
-    if GetNumGroupMembers() > 0 and next(Tanks()) ~= nil then return "tanks" end
-    return "self"
-end
-
--- "disabled" never reaches here: Wildly_IsBuffEnabled drops the whole row.
-local function ThornsMembers(members)
-    local mode = EffectiveMode()
-    local out = {}
-    for _, m in ipairs(members) do
-        if mode == "everyone" and (not IsPet(m) or Wildly_TrackPets()) then
-            out[#out + 1] = m
-        elseif not IsPet(m) then
-            local include
-            if mode == "self" then
-                include = UnitIsUnit(m.unit, "player")
-            else -- "tanks"
-                include = IsTank(m.unit)
-            end
-            if include then out[#out + 1] = m end
-        end
-    end
-    return out
-end
-
-local function MembersFor(def, members)
-    if def.id == "thorns" then return ThornsMembers(members) end
-    if def.id ~= "mark" then return members end
-    -- Forever's stat-buff restriction covers hunter and warlock pets.
-    -- Keep other pet types until their eligibility has been established.
-    local out = {}
-    for _, m in ipairs(members) do
-        if m.class ~= "PET_HUNTER" and m.class ~= "PET_WARLOCK" then
-            out[#out + 1] = m
-        end
-    end
-    return out
-end
+-- The recipe's: Mark and Gift skip hunter and warlock pets (Forever refuses
+-- stat buffs on them), and the Thorns row covers only the members its mode
+-- names - tanks (role TANK, or a raid's MAINTANK by roster index), yourself
+-- (UnitIsUnit, never a name), or everyone, pets included when tracked. The
+-- engine calls it once per row and uses the result for the stats, the
+-- targets, the popover and the clicks alike, so they cannot disagree; an empty
+-- list means no row. "default" is tanks when the group has any, else yourself.
+-- The tank set is cached until the roster or a role changes (ForgetTanks).
+local MembersFor  = DRUID.membersFor
+local ForgetTanks = DRUID.forgetRoster
 
 -- ─── The buff engine (LibGroupBuffs-1.0's Engine.lua) ─────────────────────
 --
@@ -204,18 +92,14 @@ local ST_HAS     = Wildly.GB.STATES.HAS
 local ST_MISSING = Wildly.GB.STATES.MISSING
 local ST_UNKNOWN = Wildly.GB.STATES.UNKNOWN
 
--- What RefreshSpellData derives from the spellbook, kept until it next runs:
--- the window asks for the icon and the reagent on every rebuild, and in a
--- raid that is every aura burst, while both only change when spells do.
-local g_GiftRank, g_SpecIcon
-
-local RefreshDerived   -- defined below, with the spec icon and the reagent
-
--- Resolve localized names and what this druid knows. Rerun on SPELLS_CHANGED
+-- Resolve localized names and what this druid knows, then what the recipe
+-- derives from them (the spec icon, the Gift rank), kept until this next
+-- runs: the window asks for both on every rebuild, and in a raid that is every
+-- aura burst, while both only change when spells do. Rerun on SPELLS_CHANGED
 -- and talent changes: what a druid knows changes as they level.
 local function RefreshSpellData()
     engine:RefreshSpells()
-    RefreshDerived()
+    DRUID.refresh()
 end
 
 local function ClickSpells(def) return engine:ClickSpells(def) end
@@ -234,90 +118,19 @@ local function SetConfig(key, value)
     if Wildly_SetConfig then Wildly_SetConfig(key, value) end
 end
 
--- ─── Spec icon ───────────────────────────────────────────────────────────────
+-- ─── Spec icon, colours and the reagent footer ─────────────────────────────
 --
--- From a spell only that tree's 31-point talent teaches, by ID. The TBC scan
--- of talent tabs is gone - GetNumTalentTabs / GetTalentTabInfo do not exist on
--- this client - and Tree of Life and Mangle are TBC spells.
-local SPEC_ICON_SPELLS = {
-    { id = 24858, icon = "Interface\\Icons\\Spell_Nature_ForceOfNature" },  -- Moonkin Form
-    { id = 18562, icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation" }, -- Swiftmend
-    { id = 17007, icon = "Interface\\Icons\\Spell_Nature_UnyeildingStamina" }, -- Leader of the Pack
-}
-
-local function FindSpecIcon()
-    for _, s in ipairs(SPEC_ICON_SPELLS) do
-        if KnowsSpell(s.id) then return s.icon end
-    end
-    return DRUID_ICON
-end
-
-local function GetSpecIcon() return g_SpecIcon or DRUID_ICON end
-
--- ─── Colours ─────────────────────────────────────────────────────────────────
--- Wildly's orange, #ff7c0a, where Priestly has its blue. Everything else is
--- the library's default.
-local APPEARANCE = {
-    border     = { 1.00, 0.49, 0.04, 0.85 },
-    header     = { 0.16, 0.08, 0.03, 0.98 },
-    headerLine = { 1.00, 0.49, 0.04, 0.55 },
-    footerLine = { 0.95, 0.47, 0.06, 0.40 },
-    popBorder  = { 0.95, 0.47, 0.06, 1 },
-    popDivider = { 0.95, 0.47, 0.06, 0.55 },
-}
-
-local function Appearance()
-    local look = { icon = GetSpecIcon() }
-    for k, v in pairs(APPEARANCE) do look[k] = v end
-    return look
-end
-
--- ─── Reagent footer ──────────────────────────────────────────────────────────
---
--- Gift of the Wild's reagent, for the rank the druid knows. Read from the
--- spellbook's rank subtext, not assumed from level. Rank 3 (Wild Quillvine) is
--- TBC's, at level 70, and cannot exist at Forever's cap of 60; a rank this
--- table does not know shows no reagent rather than a guess.
-local GIFT_REAGENTS = {
-    [1] = 17021,   -- Wild Berries
-    [2] = 17026,   -- Wild Thornroot
-}
-
--- Highest rank of Gift of the Wild known, 0 if none. A spellbook walk, so
--- only RefreshDerived calls it.
-local function FindGiftRank()
-    if not MARK.hasGroup then return 0 end
-    -- Parenthesised: GetSpellRank also returns HOW it read the rank, and a
-    -- bare tail call would pass that second value on to a caller expecting
-    -- one. nil means the client described the rank in a way we could not
-    -- read (LibGroupBuffs#64).
-    return (API.GetSpellRank(MARK.grp))
-end
-
-local function GetGiftRank() return g_GiftRank or 0 end
-
-RefreshDerived = function()
-    g_GiftRank = FindGiftRank()
-    g_SpecIcon = FindSpecIcon()
-end
-
-local function FooterItems()
-    local items = {}
-    -- No Mark row, no reason to count its reagent.
-    if Wildly_IsBuffEnabled and not Wildly_IsBuffEnabled("mark") then return items end
-    local reagent = GIFT_REAGENTS[GetGiftRank()]
-    if reagent then
-        items[#items + 1] = {
-            itemID = reagent, icon = ItemIcon(reagent), usedBy = MARK.grp,
-            color = function(count)
-                if count >= 50 then return 0.20, 1.00, 0.20 end
-                if count >= 25 then return 1.00, 0.88, 0.10 end
-                return 1.00, 0.22, 0.10
-            end,
-        }
-    end
-    return items
-end
+-- The recipe's:
+--   * the spec icon, from a spell only that tree's 31-point talent teaches
+--     (Moonkin Form, Swiftmend, Leader of the Pack), else the class icon;
+--   * Wildly's orange, #ff7c0a, on the library's default look;
+--   * Gift of the Wild's reagent for the rank the spellbook names (Wild Berries,
+--     Wild Thornroot), coloured by how many are left; none with the Mark row
+--     off, and none for a rank it doesn't know or can't read (LibGroupBuffs#64)
+--     rather than a guess.
+-- The title on the header is Wildly's, below.
+local Appearance  = DRUID.appearance
+local FooterItems = DRUID.footerItems
 
 -- ─── The window (LibGroupBuffs-1.0's UI.lua) ─────────────────────────────────
 --
@@ -580,8 +393,9 @@ local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cffff7c0a[Wildly]|r " .
 -- (Engine:SpellReport); the wording is Wildly's, after Priestly's.
 --
 -- The Gift rank needs no read first, unlike Priestly's Prayer rank:
--- RefreshDerived reads it whenever spells change, window open or not, and
--- that read is what records an unreadable rank for the report.
+-- the recipe's refresh (RefreshSpellData) reads it whenever spells change,
+-- window open or not, and that read is what records an unreadable rank for
+-- the report.
 local FROM_NOTE = {
     resolved   = "",
     remembered = " (remembered)",
@@ -750,18 +564,15 @@ Wildly._test = {
     ActiveDefs       = ActiveDefs,
     PickTarget       = PickTarget,
     MembersFor       = function(def, members) return engine:MembersFor(def, members) end,
-    IsTank           = IsTank,
-    IsPet            = IsPet,
+    IsTank           = DRUID.isTank,
     ForgetTanks      = ForgetTanks,
-    EffectiveMode    = function() return EffectiveMode() end,
+    EffectiveMode    = function() return DRUID.effectiveMode() end,
     AuraEventIsRelevant = AuraEventIsRelevant,
-    GetSpecIcon      = GetSpecIcon,
-    GetGiftRank      = GetGiftRank,
+    GetSpecIcon      = function() return Appearance().icon end,
     FooterItems      = FooterItems,
     Appearance       = Appearance,
-    GIFT_REAGENTS    = GIFT_REAGENTS,
-    SPEC_ICON_SPELLS = SPEC_ICON_SPELLS,
     DRUID_ICON       = DRUID_ICON,
+    druid            = DRUID,
     states           = { HAS = ST_HAS, MISSING = ST_MISSING, UNKNOWN = ST_UNKNOWN },
     engine           = engine,
     ui               = ui,

@@ -86,6 +86,15 @@ jobs:
             lua5.1 "$f" || exit 1
           done
 
+      # Family/ is Buffy's Druid recipe, copied byte for byte at the Buffy
+      # commit family.pin names (#75, Buffy docs/FAMILY.md). The checker is
+      # Buffy's, exported with the files: it fetches Buffy, refuses a commit
+      # that isn't on Buffy's main, and compares git blob ids, so a missing,
+      # extra or edited Family/ file fails here. Never edit Family/ in Wildly:
+      # re-export from Buffy instead.
+      - name: Family/ is Buffy's, at family.pin
+        run: bash tests/verify_family.sh
+
       # On a manual run GITHUB_REF is main, and the packager names the build
       # after whichever tag at HEAD it sorts first (release.sh 613-628 prefers
       # GITHUB_REF_NAME only on a tag push). An alpha promoted to a release
@@ -163,6 +172,20 @@ jobs:
           }
           check unpacked/Wildly/Libs/LibGroupBuffs-1.0 "$LIBGROUPBUFFS"
           check unpacked/Wildly/Libs/LibGlass-1.0 "$LIBGLASS"
+          test "$bad" -eq 0
+
+      # And Wildly's own files, Buffy's Family/ recipe among them, are the ones
+      # just tested, and for Family/ the ones verify_family.sh proved are
+      # Buffy's (#75): compared with CRs stripped, the packager's allowance.
+      # The allowlist above already holds the package to exactly these paths.
+      - name: The packaged addon files are the repository's
+        run: |
+          bad=0
+          for f in $(tr -d '\r' < Wildly.toc | grep -E '^[^#].*[.]lua$'); do
+            cmp -s <(tr -d '\r' < "unpacked/Wildly/$f") <(tr -d '\r' < "$f") \
+              || { echo "differs from the repository: Wildly/$f"; bad=1; }
+          done
+          test -f unpacked/Wildly/Family/Family.lua || { echo "no Family/ in the package"; bad=1; }
           test "$bad" -eq 0
 
       # What a tag publishes next to the zip, from the tag's own CHANGELOG.md,

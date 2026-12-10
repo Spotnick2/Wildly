@@ -199,11 +199,21 @@ WoW.inRaid = true
 rolesChanged()
 H.eq(T.IsTank("raid1"), true, "in a raid, raid1 is roster entry 1's main tank")
 
--- Pets by the engine's tag, not their unit tokens.
-H.eq(T.IsPet({ unit = "raidpet4", class = "PET_MAGE" }), true, "a PET_ class is a pet")
-H.eq(T.IsPet({ unit = "pet", class = "PET" }), true, "so is a plain PET")
-H.eq(T.IsPet({ unit = "raid4", class = "MAGE" }), false, "a player class is not")
-H.eq(T.IsPet({ unit = "raid4" }), false, "nor is a member with no class reported")
+-- Pets by the engine's tag, not their unit tokens: on Everyone with pets
+-- untracked, a pet is left out and a player kept, whatever its token says.
+-- (The recipe's own IsPet is file-local since #75, so it is read through
+-- what the row covers.)
+setup("everyone")
+WildlyDB.trackPets = false
+local tagged = {
+    { unit = "raidpet4", class = "PET_MAGE" },  -- a PET_ class is a pet
+    { unit = "pet", class = "PET" },            -- so is a plain PET
+    { unit = "raid4", class = "MAGE" },         -- a player class is not
+    { unit = "raid5" },                         -- nor a member with no class reported
+    { unit = "raidpet6", class = "WARRIOR" },   -- nor a pet-like token with a player class
+}
+H.eq(units(T.MembersFor(THORNS, tagged)), "raid4,raid5,raidpet6",
+    "pets are told by their PET class, not their unit token")
 
 ------------------------------------------------------------
 -- The window follows the filtered list

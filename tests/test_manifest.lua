@@ -94,9 +94,21 @@ local LIB_XML = "Libs\\LibGroupBuffs-1.0\\LibGroupBuffs-1.0.xml"
 H.eq(entries[1], GLASS_XML, "the glass material loads first, through its own XML")
 H.eq(entries[2], LIB_XML, "then the shared library that draws with it")
 H.eq(entries[3], "WildlyCompat.lua", "then the bridge that asks it for Wildly's instance")
-H.eq(entries[4], "WildlyConfig.lua", "then the config, which reads Wildly.API at file scope")
-H.eq(entries[5], "Wildly.lua", "then the addon proper")
-H.eq(#entries, 5, "and nothing else loads")
+-- Then Buffy's Druid recipe (#75): Family.lua first, which makes the private
+-- table's ns.family that Druid.lua registers in, then the adapter that calls
+-- it, before both files that read its result. The paths take "/": the
+-- client reads either, and the tests, the deploy and CI load them as given.
+H.eq(entries[4], "Family/Family.lua", "then the recipe registry, Buffy's Family/Family.lua")
+H.eq(entries[5], "Family/Druid.lua", "then Buffy's Druid recipe, which registers in it")
+H.eq(entries[6], "WildlyFamily.lua", "then the adapter that calls the recipe")
+H.eq(entries[7], "WildlyConfig.lua", "then the config, which reads Wildly.API and the recipe at file scope")
+H.eq(entries[8], "Wildly.lua", "then the addon proper")
+H.eq(#entries, 8, "and nothing else loads")
+-- Exactly what family.pin names, so a re-export that adds a class adds it to
+-- the TOC too, and the package check (which reads the TOC) ships it.
+local pin = assert(H.readFile("family.pin"), "family.pin not found")
+local pinned = (pin:match("\nfiles=([^\r\n]*)") or ""):gsub("%s+$", "")
+H.eq(pinned, "Family/Family.lua Family/Druid.lua", "family.pin names the two files the TOC loads")
 
 ------------------------------------------------------------
 -- Both libraries are embedded, pinned, and never committed

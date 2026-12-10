@@ -1,6 +1,8 @@
 ------------------------------------------------------------
--- test_host.lua - the parts of the window that are Wildly's own: the
--- reagent footer, the spec icon and the colours.
+-- test_host.lua - what Wildly's window shows from the Druid recipe: the
+-- reagent footer, the spec icon and the colours. Buffy's Family/Druid.lua
+-- holds them since #75; these checks stay as they were, so a re-export that
+-- changes what a Wildly player sees fails here.
 --
 --   & 'C:\Program Files (x86)\Lua\5.1\lua.exe' tests\test_host.lua
 ------------------------------------------------------------
@@ -22,11 +24,9 @@ end
 ------------------------------------------------------------
 
 setup({ "MARK_SINGLE" })
-H.eq(T.GetGiftRank(), 0, "no Gift known: rank 0")
-H.eq(#T.FooterItems(), 0, "and no reagent to show")
+H.eq(#T.FooterItems(), 0, "no Gift known: no reagent to show")
 
 setup({ "MARK_SINGLE", "MARK_GROUP" }, { MARK_GROUP = "Rank 1" })
-H.eq(T.GetGiftRank(), 1, "rank 1 read from the spellbook")
 local items = T.FooterItems()
 H.eq(#items, 1, "one reagent")
 H.eq(items[1].itemID, 17021, "Wild Berries for rank 1")
@@ -40,8 +40,8 @@ H.eq(items[1] and items[1].itemID, 17026, "Wild Thornroot for rank 2")
 -- a rank this table does not know shows nothing rather than a guess.
 setup({ "MARK_SINGLE", "MARK_GROUP" }, { MARK_GROUP = "Rank 3" })
 H.eq(#T.FooterItems(), 0, "an unknown rank shows no reagent")
-for _, id in pairs(T.GIFT_REAGENTS) do
-    H.check(id ~= 22148, "Wild Quillvine is not in the table")
+for id in pairs(T.druid.restock.names) do
+    H.check(id ~= 22148, "Wild Quillvine is not among the recipe's reagents")
 end
 
 -- Knowing Thorns never adds a reagent: it has none.
@@ -101,18 +101,30 @@ Wildly.API.GetSpellRank = realRank
 -- The spec icon, from spells only one tree teaches
 ------------------------------------------------------------
 
+-- Moonkin Form, Swiftmend and Leader of the Pack: Vanilla's 31-point talents,
+-- not TBC's. Written out here rather than read from the recipe, so the test
+-- says what the player sees.
+local SPEC_ICONS = {
+    { id = 24858, icon = "Interface\\Icons\\Spell_Nature_ForceOfNature" },
+    { id = 18562, icon = "Interface\\Icons\\INV_Relics_IdolofRejuvenation" },
+    { id = 17007, icon = "Interface\\Icons\\Spell_Nature_UnyeildingStamina" },
+}
 setup({ "MARK_SINGLE" })
+H.eq(T.DRUID_ICON, "Interface\\Icons\\ClassIcon_Druid", "the class icon is the druid's")
 H.eq(T.GetSpecIcon(), T.DRUID_ICON, "no spec spell: the druid class icon")
-for _, spec in ipairs(T.SPEC_ICON_SPELLS) do
+for _, spec in ipairs(SPEC_ICONS) do
     setup({ "MARK_SINGLE" })
     WoW.Know(spec.id, "Spec " .. spec.id)
     T.RefreshSpellData()
     H.eq(T.GetSpecIcon(), spec.icon, "spell " .. spec.id .. " picks its tree's icon")
 end
-local ids = {}
-for _, spec in ipairs(T.SPEC_ICON_SPELLS) do ids[#ids + 1] = spec.id end
-H.eq(table.concat(ids, ","), "24858,18562,17007",
-    "Moonkin Form, Swiftmend and Leader of the Pack - Vanilla's 31-point talents, not TBC's")
+-- Knowing two, the first in that order wins: a Moonkin with Swiftmend
+-- learned from a respec is still shown as a Moonkin.
+setup({ "MARK_SINGLE" })
+WoW.Know(18562, "Spec 18562")
+WoW.Know(24858, "Spec 24858")
+T.RefreshSpellData()
+H.eq(T.GetSpecIcon(), SPEC_ICONS[1].icon, "Moonkin Form wins over Swiftmend")
 
 ------------------------------------------------------------
 -- The colours reach the window
