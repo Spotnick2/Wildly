@@ -97,10 +97,14 @@ this section is deleted. Update this section as slices land, and delete it when 
   is copied, and a file it no longer names is removed), and both libraries (LibGlass by its own
   `Tools/deploy.ps1`, first), each at its `.pkgmeta` pin by default.
 - `.github/workflows/package-check.yml` — tests against the pinned libraries, `Family/` checked
-  against Buffy at `family.pin`, a dry-run package, and a check that the zip is exactly the addon
-  (its files the repository's) and both libraries at their pins. On a tag it then
+  against Buffy at `family.pin`, a dry-run package, and Buffy's validator on the zip: exactly the
+  addon (its TOC and files the commit's) and both libraries at their pins. On a tag it then
   publishes that zip as a GitHub Release and on Wago Addons (see Releasing).
 - `tests/release_files.sh` — the tag's release notes and `release.json`, for those two jobs.
+- `tests/check_package.py` — Buffy's package validator, copied unchanged from Buffy (Buffy #88,
+  #82): is a zip (or folder) exactly the addon at a ref plus its pinned libraries? CI runs it on
+  the BigWigs zip, and Releasing step 4 on CurseForge's. Never edit it here; a fix goes to Buffy
+  and is copied again. `tests/package.txt` lists what Wildly ships beyond its TOC's files: nothing.
 - `.pkgmeta`, `README.md`, `CHANGELOG.md`, `LICENSE` — packaging and user-facing material.
 
 **Two embedded libraries, side by side: LibGlass-1.0 and LibGroupBuffs-1.0.** LibGroupBuffs draws
@@ -561,7 +565,10 @@ history), and send the whole `CHANGELOG.md` to GitHub and Wago. `package-check.y
 **To publish a tag again** where one target failed (Wago didn't list the patch yet, a network
 error): Actions → Package check → Run workflow **from `main`**, with the tag and `github` or `wago`.
 `check` rebuilds the **tag's** tree, notes included; a fixed changelog on `main` doesn't change
-them. If another tag points at the same commit (an alpha promoted without a code change), `check`
+them. It skips the tests (the tag's push ran them), so its first step requires that the tag's own
+push run of this workflow has a passing `check` job; a tag whose tests failed, or one older than
+GitHub's run retention, is refused (make a new tag). The package validator still runs, from
+`main`'s copy. If another tag points at the same commit (an alpha promoted without a code change), `check`
 drops it from its checkout so the zip carries the requested tag's version. A second `github` run
 completes a release an earlier run left unfinished: the release stays a draft until the zip and
 `release.json` are both up, and a retry reuses it and deletes unfinished assets. It keeps a zip
@@ -583,17 +590,19 @@ time (the job's `concurrency` group). The release's title is the packaged TOC's 
    green**, so the zip check and the tag cover the same content.
 4. **Check the published zip carries both libraries, and nothing else.** CI proves the BigWigs
    packager embeds them, but releases are built by CurseForge's own packager from the tag webhook,
-   which CI cannot run, and **the two do not behave the same**. Download the published file and
-   check:
-   - `Libs/LibGroupBuffs-1.0/` holds **4** files: the XML, `LibStub/LibStub.lua`,
-     `LibGroupBuffs.lua` and `LICENSE` (`lua tests/libfiles.lua <unzipped>/Wildly/Libs/LibGroupBuffs-1.0 ship
-     <unzipped>/Wildly/Libs/LibGlass-1.0` lists all but `LICENSE`). **No `Media/`** there.
-   - `Libs/LibGlass-1.0/` holds **38** at r13: its XML, `LibGlass.lua`, `LibStub/LibStub.lua`, `LICENSE`
-     and 34 textures under `Media/` (31 from r5 to r11; r13 added 7 button textures; the count moves
-     with the pin) (`lua tests/libfiles.lua --glass <unzipped>/Wildly/Libs/LibGlass-1.0 ship`).
-   - Both libraries equal their pinned checkouts (CRs stripped for `.lua` and `.xml`).
-   - The released `WildlyConfig.lua` still reads `"@" .. "project-version@"`: the packager
-     rewrites a whole keyword in every Lua file it ships (#25).
+   which CI cannot run, and **the two do not behave the same**. The owner downloads the published
+   file from the Files tab; check it with Buffy's validator, the one CI runs on the BigWigs zip
+   (`tests/check_package.py`, copied unchanged, #82), with both libraries at **the tag's** pins:
+   ```
+   $env:LIBGROUPBUFFS = <LibGroupBuffs at the tag's pin>; $env:LIBGLASS = <LibGlass at the tag's pin>
+   python tests/check_package.py <Wildly-vX.Y.Z.zip> --ref vX.Y.Z --version vX.Y.Z --extras tests/package.txt
+   ```
+   (`Use-LibAt.ps1`'s cache holds each pin as a clean copy.) It fails, listing every difference,
+   unless the zip is exactly the tag's `Wildly.toc` with only the version filled in, every file the
+   TOC loads outside `Libs/` equal to its blob at the tag (`Family/` included), the extras in
+   `tests/package.txt` (none), and both libraries' shipped files plus `LICENSE`, equal to the
+   pinned checkouts. Text is compared with CRLF read as LF. v1.1.2's GitHub release zip passes it
+   (46 files). `--extras` is for a tag from before `tests/package.txt`.
 
    A zip without them is an addon that does not start for everyone who updates.
 
