@@ -11,7 +11,7 @@
   the code Buffy shares with it, so a fix to them reaches both addons. Nothing changes in game,
   and your settings are kept as they are. Checked in game with Buffy loaded beside it.
 - A development copy no longer announces a new client build or saves the last one it saw, and a
-  saved one is removed at the next login. A player's copy never did either.
+  saved one is removed at the next login. A released copy hasn't done either since v1.0.4.
 
 ## v1.1.2 - 2026-11-25
 

@@ -14,15 +14,19 @@ of the Wild, Gift of the Wild and Thorns for your party or raid, and rebuffs wit
 
 ## Who needs a buff, at a glance
 
-Each buff has a row for every group, coloured by how many are missing it: green when everyone has
-it, yellow when some don't, red when nobody does. The bar shows the lowest time left. Hover over a
-row to see each member, whether they're in range, and click any of them to buff just that person.
+Each buff has a row for every group, with how many are missing it and the lowest time left. Its
+colour is the coverage: green when everyone has it, red when nobody does, and yellow in between,
+which includes some members that can't be read right now. Grey with a `?` means none of them can:
+the game hides buff data in combat, and Wildly doesn't guess. Hover over a row to see each member
+and whether they're in range, and click any of them to buff just that person.
 
 ## One click, no targeting
 
-Left-click casts Gift of the Wild on the group. Right-click buffs the first person who needs it.
-Before you learn Gift of the Wild, left-click casts Mark of the Wild on whoever needs it, so nothing
-is wired to a spell you don't have. Wildly counts your Wild Berries or Wild Thornroot for the Gift
+On the Mark of the Wild row, left-click casts Gift of the Wild on the group, and right-click casts
+Mark of the Wild on one member: someone missing it (in range first), or when everyone has it, the
+one whose buff ends soonest. Before you learn Gift of the Wild, both clicks cast Mark of the Wild,
+so nothing is wired to a spell you don't have. Thorns has no group spell, so both of its clicks
+cast Thorns on one member, chosen the same way. Wildly counts your Wild Berries or Wild Thornroot for the Gift
 rank you know.
 
 ## Thorns where it belongs

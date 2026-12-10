@@ -30,10 +30,12 @@ uses it.
 
 * **One row per group, per buff**, colour-coded by how many people are missing it, with the lowest
   remaining timer on the bar.
-* **One-click buffing.** Left-click casts Gift of the Wild on the group, right-click buffs the first
-  person missing it. No targeting.
-* **Works before you have Gift of the Wild.** While you only know Mark of the Wild, left-click
-  simply buffs whoever needs it. Nothing is wired to a spell you do not have.
+* **One-click buffing.** On the Mark of the Wild row, left-click casts Gift of the Wild on the
+  group; right-click casts Mark of the Wild on one member: someone missing it (in range first), or
+  when everyone has it, the one whose buff ends soonest. Thorns has no group spell, so both of its
+  clicks cast Thorns on one member, chosen the same way. No targeting.
+* **Works before you have Gift of the Wild.** While you only know Mark of the Wild, both clicks
+  on its row cast Mark of the Wild. Nothing is wired to a spell you do not have.
 * **Thorns where it belongs.** Choose who the Thorns row covers: the group's tanks (or you, if it
   has none), tanks only, yourself, everyone, or nobody. Everyone includes pets when
   **Track pets** is enabled; self and tank modes cover players only.
@@ -69,8 +71,8 @@ In the popover, **? beside the class icon** means spell range is unknown.
 The window opens on its own when you join a group. Wildly does nothing on other classes.
 Settings and window position persist between sessions.
 
-**Row colours:** green = everyone has it · yellow = some missing · red = nobody has it ·
-grey `?` = buff state cannot be read right now (the client hides aura data during combat, so
+**Row colours:** green = everyone has it · yellow = some missing, or some can't be read right now ·
+red = nobody has it · grey `?` = no member's buff can be read right now (the client hides aura data during combat, so
 Wildly keeps counting down from the last reading instead of guessing).
 
 ---
