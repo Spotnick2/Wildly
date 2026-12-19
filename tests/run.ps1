@@ -105,4 +105,10 @@ if ($LASTEXITCODE -ne 0) { Write-Host "LibGroupBuffs file list FAILED" -Foregrou
 $libFiles = @($libFiles | ForEach-Object { Join-Path $Library $_ })
 
 & (Join-Path $kit "scripts\run.ps1") -RepoRoot $RepoRoot -Toc "Wildly.toc" -Extra $libFiles -Lua $Lua
-exit $LASTEXITCODE
+$luaExit = $LASTEXITCODE
+
+# Tools/deploy.ps1, into temporary folders only (#94). Here and not in CI: it
+# is a Windows script, and CI runs on Linux.
+& pwsh -NoProfile -File (Join-Path $PSScriptRoot "test_deploy.ps1") -Lua $Lua -Library $Library -LibGlass $LibGlass
+if ($LASTEXITCODE -ne 0) { exit 1 }
+exit $luaExit
