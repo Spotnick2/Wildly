@@ -249,8 +249,29 @@ function Deploy-Wildly {
     Write-Host "  Libs\LibGroupBuffs-1.0  ($($libFiles.Count) files from $libRoot @ $revision)"
 }
 
-Deploy-Wildly
+# Every file in the deployed addon, the libraries' included, as Family/X.lua.
+function Get-DeployedFiles {
+    $dest = Join-Path $AddOnsPath "Wildly"
+    if (-not (Test-Path -LiteralPath $dest)) { return }
+    Get-ChildItem -LiteralPath $dest -File -Recurse |
+        ForEach-Object { [System.IO.Path]::GetRelativePath($dest, $_.FullName).Replace('\', '/') }
+}
 
+$before = @(Get-DeployedFiles)
+Deploy-Wildly
+$added = @(Get-DeployedFiles | Where-Object { $before -notcontains $_ } | Sort-Object)
+
+# A running client does not load a file that was not there when it started:
+# /reload gives "Error loading" for it, though the file is fine (build 71542).
 Write-Host ""
-Write-Host "Done. In game:  /console scriptErrors 1  then  /reload" -ForegroundColor Green
+if ($added.Count -gt 0) {
+    $names = ($added | Select-Object -First 5) -join ", "
+    if ($added.Count -gt 5) { $names += " and $($added.Count - 5) more" }
+    Write-Host "Done. This deploy added $($added.Count) file(s): $names" -ForegroundColor Yellow
+    Write-Host "EXIT THE GAME FULLY and start it again: /reload does not load a new file." -ForegroundColor Yellow
+    Write-Host "Then in game:  /console scriptErrors 1" -ForegroundColor Green
+} else {
+    Write-Host "Done. In game:  /console scriptErrors 1  then  /reload" -ForegroundColor Green
+    Write-Host "(If an earlier deploy added files and the game has not been restarted since, restart it instead.)" -ForegroundColor DarkGray
+}
 Write-Host "Check the AddOn list: enabled AND not flagged out of date." -ForegroundColor Green
