@@ -74,7 +74,8 @@ pwsh tests/run.ps1 -Library "$TMP/LibGroupBuffs" -LibGlass "$TMP/LibGlass"
   and proves the checkout is that commit. CI runs it once per library.
 - **`pins.ps1`** — "is this checkout at its pin?", dot-sourced by `run.ps1` and `deploy.ps1`.
 - **`test_deploy.ps1`** — runs `Tools/deploy.ps1` into temporary folders, through an absolute path,
-  a relative one, one holding `..` and one ending in a slash: each deploy must hold exactly the
+  a relative one, one holding `..`, one ending in a slash and a drive root (a `subst` letter,
+  removed after): each deploy must hold exactly the
   files the TOC lists, with stale ones purged (#94). `run.ps1` runs it last. CI doesn't: it runs
   on Linux.
 

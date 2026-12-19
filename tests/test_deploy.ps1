@@ -16,6 +16,9 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $deploy = Join-Path $RepoRoot "Tools\deploy.ps1"
+# Absolute before the Push-Location below, or a relative one is looked for under
+# the temporary folder (Codex on #95).
+$Lua, $Library, $LibGlass = $Lua, $Library, $LibGlass | ForEach-Object { (Resolve-Path -LiteralPath $_).ProviderPath }
 
 # Wildly's own files, as the TOC lists them. Libs/ is the libraries' to check.
 $expected = @("Wildly.toc") + @(Get-Content -LiteralPath (Join-Path $RepoRoot "Wildly.toc") |
@@ -23,6 +26,7 @@ $expected = @("Wildly.toc") + @(Get-Content -LiteralPath (Join-Path $RepoRoot "W
     Where-Object { $_ -and -not $_.StartsWith("#") -and $_ -like "*.lua" } |
     ForEach-Object { $_.Replace('\', '/') }) | Sort-Object
 
+$letter = $null
 $script:passed = 0
 $script:failed = 0
 function Check {
@@ -40,7 +44,18 @@ try {
         dots     = "$temp\other\..\dots"
         slash    = "$temp\slash\"
     }
+    # A drive root, from a folder on that drive: a temporary drive letter for
+    # $temp\root, taken away below.
+    $letter = [char[]](90..68) | Where-Object { -not (Test-Path "${_}:\") -and -not (Get-PSDrive -Name $_ -ErrorAction SilentlyContinue) } |
+        Select-Object -First 1
+    New-Item -ItemType Directory -Path (Join-Path $temp "root\sub") -Force | Out-Null
+    & subst.exe "${letter}:" (Join-Path $temp "root")
+    if ($LASTEXITCODE -ne 0) { $letter = $null }
+    Check ($null -ne $letter) "a temporary drive letter for the drive root case"
+    if ($letter) { $cases.root = "${letter}:\" }
+
     foreach ($name in $cases.Keys) {
+        if ($name -eq "root") { Set-Location -LiteralPath "${letter}:\sub" }
         $dest = Join-Path $temp "$name\Wildly"
         # What an older deploy left: the purge must still take these away.
         New-Item -ItemType Directory -Path (Join-Path $dest "Family\old") -Force | Out-Null
@@ -64,6 +79,7 @@ try {
     }
 } finally {
     Pop-Location
+    if ($letter) { & subst.exe "${letter}:" /d }
     Remove-Item -LiteralPath $temp -Recurse -Force
 }
 
