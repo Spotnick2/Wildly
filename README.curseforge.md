@@ -29,8 +29,9 @@ the Wild, so nothing is wired to a spell you don't have. Thorns has no group spe
 clicks cast Thorns on one member, chosen the same way.
 
 **You decide when Gift is spent:** whenever you click, only when a set number of members need it,
-only when someone is missing it or about to lose it, or never. Wildly counts your Wild Berries or
-Wild Thornroot for the Gift rank you know.
+only when someone is missing it or about to lose it, or never. Clicking a member in the popover
+always casts, even when nobody needs it. Wildly counts your Wild Berries or Wild Thornroot for the
+Gift rank you know.
 
 ## Thorns where it belongs
 

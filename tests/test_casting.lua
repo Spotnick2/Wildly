@@ -135,6 +135,18 @@ c.buffDuration:GetScript("OnClick")(c.buffDuration)
 spell, unit = leftClick()
 H.eq(spell, "Gift of the Wild", "Skip unnecessary recasts: still Gift")
 H.eq(unit, nil, "with nothing to cast while everyone has it")
+-- The row only: a click on a member in the popover still casts, and Gift
+-- spends a reagent (Codex on #96). The page and the help say so.
+for _, row in ipairs(T.rows()) do
+    if row._active and row._def and row._def.id == "mark" then row._scripts.OnEnter(row) break end
+end
+local member = T.popRows()[1]
+member._scripts.PreClick(member, "LeftButton")
+H.eq(member:GetAttribute("spell1"), "Gift of the Wild", "in the popover, a left click is still Gift")
+H.check(member:GetAttribute("unit1") ~= nil, "at that member, though everyone has it")
+c.buffDuration:GetScript("OnEnter")(c.buffDuration)
+H.check(WoW.tooltipText():find("For the row only", 1, true) ~= nil, "which the option's tooltip says")
+c.buffDuration:GetScript("OnLeave")(c.buffDuration)
 WoW.ClearAuras("party1")
 T.UpdateUI()
 spell, unit = leftClick()
@@ -168,9 +180,16 @@ H.check(help():find("when 4 or more need it", 1, true) ~= nil, "help names the m
 Wildly_SetConfig("groupMode", "always")
 local text = help()
 H.check(text:find("Gift of the Wild in a group,", 1, true) ~= nil, "and the plain group click")
+local ROW_ONLY = "Skip unnecessary group recasts is for the row only"
+H.eq(WildlyDB.buffDuration, true, "with the recast option on")
+H.check(text:find(ROW_ONLY, 1, true) ~= nil, "help says it leaves the popover's clicks alone")
+Wildly_SetConfig("buffDuration", false)
+H.eq(help():find(ROW_ONLY, 1, true), nil, "and nothing about it while it's off")
+Wildly_SetConfig("buffDuration", true)
 Wildly_SetConfig("groupMode", "never")
 text = help()
 H.check(text:find("Single buffs only is on", 1, true) ~= nil
     and not text:find("Gift of the Wild in a group", 1, true), "and single buffs only")
+H.eq(text:find(ROW_ONLY, 1, true), nil, "where no group buff is cast, nor anything to skip")
 
 H.done("test_casting")

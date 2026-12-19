@@ -430,7 +430,9 @@ local function CastingRows(col, list, Relayout)
         tooltip = "For a left click that casts " .. group .. ".\n"
             .. "On: it casts only when someone is missing the buff or has under 10 minutes of it "
             .. "left; otherwise there's nothing to cast.\n"
-            .. "Off: it recasts " .. group .. " whenever you click, for a reagent each time.",
+            .. "Off: it recasts " .. group .. " whenever you click, for a reagent each time.\n"
+            .. "For the row only: a click on a member in the popover always casts, even when "
+            .. "nobody needs it, so it can spend a reagent.",
     })
     O.Desc(box, "In combat, a change here reaches the buttons after the fight: the game keeps the "
         .. "spell a button held when combat started.")

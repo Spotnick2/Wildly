@@ -495,7 +495,13 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Mouseover    open per-member popover")
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
-        DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person (left as on the row, right the single buff)")
+        DEFAULT_CHAT_FRAME:AddMessage("  Left-click   the row's left-click spell, aimed at that person")
+        DEFAULT_CHAT_FRAME:AddMessage("  Right-click  the single buff on that person")
+        -- The duration check is the row's alone (LibGroupBuffs' RaidPick).
+        if MARK.hasGroup and groupMin ~= 0 and Wildly_BuffDuration and Wildly_BuffDuration() then
+            DEFAULT_CHAT_FRAME:AddMessage("  Skip unnecessary group recasts is for the row only: here a"
+                .. " click always casts, and Gift of the Wild spends a reagent")
+        end
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
