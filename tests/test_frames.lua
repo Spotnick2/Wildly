@@ -248,7 +248,7 @@ H.check(said(at):find("no Gift of the Wild known yet", 1, true) ~= nil,
 setup({ "MARK_SINGLE", "MARK_GROUP" })
 at = #WoW.messages
 slash("help")
-H.check(said(at):find("Left-click   Gift of the Wild", 1, true) ~= nil,
+H.check(said(at):find("Left-click   Mark row: Gift of the Wild in a group", 1, true) ~= nil,
     "with Gift, left-click is the group cast: " .. said(at))
 
 -- Reset works while locked, and says the window is still locked.

@@ -37,6 +37,17 @@ local function serialize(v, indent)
     return tostring(v)
 end
 
+-- Settings newer than the record (#93). Every login seeds them, so they are
+-- left out of what the session says it reported and saved; anything else new
+-- still shows as a difference.
+local ADDED = { buffDuration = true, groupMode = true, groupMinCount = true }
+
+local function withoutAdded(db)
+    local out = {}
+    for k, v in pairs(db) do if not ADDED[k] then out[k] = v end end
+    return out
+end
+
 local function copy(v)
     if type(v) ~= "table" then return v end
     local out = {}
@@ -135,7 +146,9 @@ return function(T, H)
         WildlySVCheck = nil
         local reported = {}
         local realHook = Wildly_OnConfigChanged
-        Wildly_OnConfigChanged = function(key) reported[#reported + 1] = key end
+        Wildly_OnConfigChanged = function(key)
+            if not ADDED[key] then reported[#reported + 1] = key end
+        end
 
         Wildly_EnsureDefaults()
         H.TeachSpells({ "MARK_SINGLE", "MARK_GROUP", "THORNS" }, { MARK_GROUP = "Rank 2" })
@@ -156,7 +169,7 @@ return function(T, H)
 
         Wildly_OnConfigChanged = realHook
         out[#out + 1] = "== " .. fixture.name .. "\n" .. serialize({
-            atLogin = atLogin, everyone = everyone, after = after, saved = WildlyDB,
+            atLogin = atLogin, everyone = everyone, after = after, saved = withoutAdded(WildlyDB),
         })
     end
     return table.concat(out, "\n") .. "\n"

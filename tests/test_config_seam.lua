@@ -207,21 +207,20 @@ WoW.reset()
 WoW.build = FIXED                   -- a build the stub doesn't model: once, a Druid was warned
 WoW.SetUnit("player", { name = "Karuzo Elegia", class = "MAGE" })
 WildlyDB, WildlySVCheck = nil, nil
-local panelFrame = _G["WildlyOptionsPanel"]
-panelFrame._category = nil
 WoW.dispatch("PLAYER_LOGIN")
 WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
 H.eq(#WoW.messages, 0, "a Mage hears nothing from Wildly: " .. table.concat(WoW.messages, " | "))
 H.eq(WildlyDB, nil, "gets no saved table")
 H.eq(WildlySVCheck, nil, "in either scope")
-H.eq(panelFrame._category, nil, "and no options page")
+H.eq(TC.page(), nil, "and no options page")
+H.eq(TC.category(), nil, "nor an entry for one in the game's options")
 H.eq(Wildly_IsBuffEnabled("mark"), true, "while the accessors still answer without a table")
 
 WoW.SetUnit("player", { name = "Karuzo Elegia", class = "DRUID" })
 WoW.dispatch("PLAYER_LOGIN")
 WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
 H.check(WildlyDB ~= nil, "a Druid gets the saved table")
-H.check(panelFrame._category ~= nil, "and the options page")
+H.check(TC.category() ~= nil, "and the options page")
 H.check(not table.concat(WoW.messages, " "):find(FIXED, 1, true),
     "and hears nothing about the build it runs on (#68): " .. table.concat(WoW.messages, " | "))
 

@@ -1,5 +1,22 @@
 # Wildly Changelog
 
+## Unreleased
+
+### Added
+- **When the left click spends a reagent** is now yours to choose, on the options page: prefer Gift
+  of the Wild, use it only when a set number of members need it, or cast single buffs only.
+- **Skip unnecessary group recasts**: the left click casts Gift only when someone is missing the
+  buff or has under 10 minutes of it left. Off by default.
+
+### Changed
+- In a group, left-click on the Mark of the Wild row casts Gift of the Wild even when everyone has
+  it, as PallyPower does, for a reagent each time. Solo, it casts Mark of the Wild, which lasts as
+  long and costs no reagent.
+- The options page is the one Buffy shows for a druid, with Wildly's own settings under it. Your
+  settings are kept.
+- In combat, a member last seen without the buff shows `?` once you have cast it on them, instead of
+  staying marked as missing until the fight ends.
+
 ## v1.2.0 - 2026-12-10
 
 ### Changed

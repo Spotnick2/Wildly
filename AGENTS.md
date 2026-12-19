@@ -79,12 +79,15 @@ this section is deleted. Update this section as slices land, and delete it when 
   Buffy commit `family.pin` names (#75): `DEFS`, who each row covers (the Thorns modes, tanks,
   pets), the Gift reagent footer, the spec icon and colours, what a valid Thorns mode is and when
   a buff is on. **Never edit them here**; see "Who owns what".
+- `Family/Settings.lua`, `Family/ClassSheet.lua` — Buffy's too (#93): the options widgets, and the
+  class sheet built from the recipe's data. Same rule.
 - `family.pin` — that Buffy commit and the files copied, written by Buffy's export script. Not
   packaged.
-- `WildlyFamily.lua` — the adapter: builds the host the recipe reads settings through (`WildlyDB`,
-  live) and calls the recipe once, into the addon's private table (`ns.druid`), never a global.
-- `WildlyConfig.lua` — options panel, `WildlyDB`'s defaults and every write to it, the Thorns
-  repair at login (by the recipe's rule), exported config helpers.
+- `WildlyFamily.lua` — the adapter: builds the host the recipe and the options page read and write
+  settings through (`WildlyDB`, live; `ns.familyHost`) and calls the recipe once, into the addon's
+  private table (`ns.druid`), never a global.
+- `WildlyConfig.lua` — `WildlyDB`'s defaults and every write to it, the repairs at login, exported
+  config helpers, and the options page: the shared sheet, then Wildly's own rows.
 - `Wildly.lua` — the engine and the window built from the recipe, the title and chat text, event
   handling, slash commands and the test seam. Everything else is LibGroupBuffs
   (one runtime file since r26, `LibGroupBuffs.lua`): the buff logic (aura cache, roster, stats,
@@ -166,13 +169,14 @@ merged in Spotnick2/Buffy#90). In short:
 So a Druid rule is changed in Buffy first, and a fix found here is filed on Buffy or made there
 first. Wildly picks it up through its own pin, in its own PR.
 
-**Since #75, `Family/` is Buffy's.** `Family/Family.lua` and `Family/Druid.lua` are a
+**Since #75, `Family/` is Buffy's** (since #93, the options page's shared half too). Its files are a
 byte-for-byte copy of Buffy's at the commit `family.pin` names. CI's `tests/verify_family.sh`
 (Buffy's checker, exported with them) fails on a missing, extra or edited file, or a commit that
 isn't on Buffy's `main`. `.gitattributes` stores them with LF, because the check compares git
 blobs. **Never edit `Family/` here.** To take a newer recipe:
-1. From Buffy's checkout: `bash Tools/family/export.sh ../Wildly DRUID`. It rewrites `Family/`,
-   `family.pin` and `tests/verify_family.sh`, and commits nothing.
+1. From Buffy's checkout: `bash Tools/family/export.sh ../Wildly DRUID --settings`. It rewrites
+   `Family/`, `family.pin` and `tests/verify_family.sh`, and commits nothing. Without `--settings`
+   it removes `Settings.lua` and `ClassSheet.lua`, and Wildly doesn't start.
 2. Run the suite. `tests/test_family.lua` holds Wildly to what its players see: its defaults
    equal to the recipe's for the keys `WildlyDB` stores, and a scripted session over five
    `WildlyDB` fixtures giving exactly `tests/family_parity_5ab01d3.txt`, recorded on Wildly
@@ -182,8 +186,12 @@ blobs. **Never edit `Family/` here.** To take a newer recipe:
 
 The adapter, `WildlyFamily.lua`, gives the recipe a host: `Get` reads `WildlyDB` live (nil before
 it exists, and the recipe applies its own fallbacks), `IsBuffEnabled` is `Wildly_IsBuffEnabled`,
-and `API` is `Wildly.API`. It refuses a recipe interface (`ns.family.API`) other than the one it
-was written for, says so once in chat, and `WildlyConfig.lua` and `Wildly.lua` then stop at their
+and `API` is `Wildly.API`. For the options page it adds `SetConfig` (the whole write: the saved value,
+then what the window needs for that key, `ns.ApplySetting`), `Stores` (Wildly's written-out list of
+the keys it saves, `STORED`: a key not in it gets no control), and the page's title, scope and icon.
+A new setting goes into `STORED` and into `DEFAULTS` or `CASTING`; `tests/test_options.lua` holds
+them together. It refuses a recipe interface (`ns.family.API`) other than the one it
+was written for, or a missing settings file, says so once in chat, and `WildlyConfig.lua` and `Wildly.lua` then stop at their
 first line, as they do for a missing library. The recipe has more defaults than Wildly (Buffy's
 `growDirection`, `autoBuyGift`, `giftTarget`, `showReagents`, `frameScale`). `WildlyDB` stores
 none of them, and `DEFAULTS` stays Wildly's own list.
@@ -205,10 +213,12 @@ Load order from `Wildly.toc`:
 4. `Family/Family.lua` — Buffy's: creates `ns.family` (the recipe interface, `API = 1`) in the
    private table the client gives each of Wildly's files.
 5. `Family/Druid.lua` — Buffy's: registers the Druid recipe there, as a factory.
-6. `WildlyFamily.lua` — calls it with Wildly's host, into `ns.druid`.
-7. `WildlyConfig.lua` — `WildlyDB` defaults, the settings object, the options panel and the
+6. `Family/Settings.lua`, `Family/ClassSheet.lua` — Buffy's: `F.Settings` and `F.ClassSheet`, the
+   options widgets and the class sheet, as factories too.
+7. `WildlyFamily.lua` — calls the recipe with Wildly's host, into `ns.druid`.
+8. `WildlyConfig.lua` — `WildlyDB` defaults, the settings object, the options page and the
    `Wildly_*` config helpers.
-8. `Wildly.lua` — the host.
+9. `Wildly.lua` — the host.
 
 The TOC gives the `Family/` paths with `/`: the client reads either, and the tests, the deploy and
 CI's package check take the TOC's paths as they are.
@@ -242,17 +252,20 @@ icon are read from the spellbook when spells change, never per rebuild. Its test
 `WildlyConfig.lua` exposes: `Wildly_EnsureDefaults`, `Wildly_ShowSolo`, `Wildly_TrackPets`,
 `Wildly_IsBuffEnabled` (`"thorns"` is false in the `disabled` mode), `Wildly_GetThornsMode`,
 `Wildly_GetFrameAlpha`, `Wildly_FrameLocked`, `Wildly_ShowClickHints`, `Wildly_PopoverSide`,
+`Wildly_BuffDuration` and `Wildly_GroupMin` (the window's `buffDuration` and `groupMin`),
 `Wildly_LearnDuration` / `Wildly_GetLearnedDuration` (for the engine's duration seams),
 `Wildly_OpenConfig`, the write path `Wildly_SetConfig(key, value)` and its hook
 `Wildly_OnConfigChanged(key)` (empty today; the one place a migration or the SavedVariables fix
 lands), and `Wildly_HandleEnteringWorld`, which its own event frame calls. It calls, guarded, the hooks `Wildly.lua` defines: `Wildly_ForceRebuild`,
-`Wildly_OnSoloToggle`, `Wildly_ApplyAlpha`. On any class but Druid its event frame does nothing:
+`Wildly_OnSoloToggle`, `Wildly_ApplyAlpha`, `Wildly_ScheduleRefresh`. On any class but Druid its event frame does nothing:
 no options page, no `WildlyDB`, no chat notices; the accessors all cope with `WildlyDB` being nil.
 `EnsureDefaults` reports every key it seeds or repairs through `settings:Changed`, and reading a
 learned duration never writes (another Interface's table is replaced only by the next learn).
 
 Current `WildlyDB` keys: `trackMark`, `thornsMode`, `showSolo`, `trackPets`, `frameAlpha`,
-`popoverSide`, `lockFrame`, `showClickHints` (all in `DEFAULTS`), `learnedDurations` (keyed by
+`popoverSide`, `lockFrame`, `showClickHints` (all in `DEFAULTS`), `buffDuration`, `groupMode`,
+`groupMinCount` (in `CASTING`, each repaired at login: settings of the library's window, so not among
+the recipe's defaults; stored as Buffy stores them), `learnedDurations` (keyed by
 **spell name**, in a table stamped with the client's **Interface**, `GetBuildInfo()`'s 4th value:
 kept across builds, reset at an Interface bump, #68), `visible` and `pos` (the window's own state,
 never defaulted), and `svLoadCheck` (never in `DEFAULTS`). `WildlySVCheck` holds only its own
