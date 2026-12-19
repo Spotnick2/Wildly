@@ -56,6 +56,13 @@ if (-not (Test-Path $AddOnsPath)) {
     Write-Error "AddOns path not found: $AddOnsPath"
     exit 1
 }
+# Absolute and normalized from here on. The Family/ purge below cuts this path
+# off each file's FullName, which is always absolute: with a relative path, or
+# one holding "..", the cut landed elsewhere and the purge deleted the files
+# just copied (#94). As LibGlass's deploy does it, so both write to the same
+# folder: a drive root keeps its separator ("X:" alone means the current folder
+# on X, Codex on #95), and Join-Path takes a trailing one.
+$AddOnsPath = (Resolve-Path -LiteralPath $AddOnsPath).ProviderPath
 
 # The libraries at their .pkgmeta pins (#74), before any library path is read.
 # -PassThru sets no variable, so a second deploy in the same shell resolves its
