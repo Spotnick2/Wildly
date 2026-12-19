@@ -284,10 +284,26 @@ WoW.loadedAddons.Buffy = nil
 visit()
 H.eq(Total(), 60, "for when it isn't")
 druid()
+-- Only an exact false buys: anything else could be a Buffy that buys too.
 local realLoaded = C_AddOns.IsAddOnLoaded
-C_AddOns.IsAddOnLoaded = function() error("no answer") end
+for _, case in ipairs({
+    { "an error", function() error("no answer") end },
+    { "a missing function", nil },
+    { "nil", function() return nil end },
+    { "nothing at all", function() end },
+    { "a number, 1", function() return 1 end },
+    { "a number, 0", function() return 0 end },
+    { "true", function() return true end },
+}) do
+    druid()
+    C_AddOns.IsAddOnLoaded = case[2]
+    H.check(pcall(visit), "IsAddOnLoaded gives " .. case[1] .. ": no error")
+    H.eq(#WoW.purchases, 0, "and nothing is bought")
+end
+druid()
+C_AddOns.IsAddOnLoaded = function() return false end
 visit()
-H.eq(#WoW.purchases, 0, "a client that can't say: nothing, rather than buying twice")
+H.eq(Total(), 60, "an exact false buys")
 C_AddOns.IsAddOnLoaded = realLoaded
 druid()
 WoW.loadedAddons.Priestly = true

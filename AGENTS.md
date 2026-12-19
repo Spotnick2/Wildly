@@ -203,7 +203,8 @@ nothing). `Wildly.lua` ("A vendor visit") asks on `MERCHANT_SHOW`, makes the cal
 record per item until it has arrived or 10 s have passed: that record is what stops a second visit
 buying twice. It is a copy of Buffy's buyer, so a fix to either goes to both. **While Buffy is
 loaded, Wildly buys nothing, even with Buffy's restocking off** (owner, Buffy#130):
-`Wildly.BuffyLoaded()`, asked at the vendor because either addon can load first.
+`Wildly.BuffyLoaded()`, asked at the vendor because either addon can load first. Only an exact
+`false` from the client buys; an error, nil or anything else counts as loaded.
 
 Load order from `Wildly.toc`:
 

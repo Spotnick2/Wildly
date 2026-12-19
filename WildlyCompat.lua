@@ -199,11 +199,12 @@ Wildly.GB = GB
 Wildly.API = GB.API
 
 -- Is Buffy loaded? Then restocking is Buffy's, and Wildly buys nothing (#50).
--- Asked when a vendor opens, not at load: either addon can load first. A client
--- that can't answer counts as yes, since the mistake to avoid is buying twice.
+-- Asked when a vendor opens, not at load: either addon can load first. Only an
+-- exact false means no: an error, nil or any other answer counts as loaded,
+-- since the mistake to avoid is buying twice.
 function Wildly.BuffyLoaded()
-    local ok, loaded = pcall(function() return C_AddOns.IsAddOnLoaded("Buffy") end)
-    return not ok or loaded == true
+    local ok, absent = pcall(function() return C_AddOns.IsAddOnLoaded("Buffy") == false end)
+    return not (ok and absent)
 end
 
 -- Event registration, with the failures reported. Wildly code must use this,
