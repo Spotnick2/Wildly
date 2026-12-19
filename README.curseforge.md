@@ -22,17 +22,21 @@ and whether they're in range, and click any of them to buff just that person.
 
 ## One click, no targeting
 
-On the Mark of the Wild row, left-click casts Gift of the Wild on the group, and right-click casts
+In a group, left-click on the Mark of the Wild row casts Gift of the Wild, and right-click casts
 Mark of the Wild on one member: someone missing it (in range first), or when everyone has it, the
-one whose buff ends soonest. Before you learn Gift of the Wild, both clicks cast Mark of the Wild,
-so nothing is wired to a spell you don't have. Thorns has no group spell, so both of its clicks
-cast Thorns on one member, chosen the same way. Wildly counts your Wild Berries or Wild Thornroot for the Gift
-rank you know.
+one whose buff ends soonest. Solo, or before you learn Gift of the Wild, both clicks cast Mark of
+the Wild, so nothing is wired to a spell you don't have. Thorns has no group spell, so both of its
+clicks cast Thorns on one member, chosen the same way.
+
+**You decide when Gift is spent:** whenever you click, only when a set number of members need it,
+only when someone is missing it or about to lose it, or never. Waiting until someone needs it covers
+the row's own left click: left-clicking a member in the popover can still spend a reagent. Wildly
+counts your Wild Berries or Wild Thornroot for the Gift rank you know.
 
 ## Thorns where it belongs
 
 Choose who the Thorns row covers: the group's tanks (or you, when there are none), tanks only,
-yourself, everyone, or nobody. Everyone can include pets when **Track pets** is on.
+yourself, everyone, or nobody. Everyone can include pets when **Include eligible pets** is on.
 
 ## What's new in 1.2.0
 

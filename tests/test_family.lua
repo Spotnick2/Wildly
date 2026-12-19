@@ -95,6 +95,8 @@ end
 --   * an existing WildlyDB reads exactly as it did, and
 --   * the code writes back exactly what the old code wrote, so reverting #75
 --     (the rollback) reads the same data it would have written itself.
+-- The settings #93 added are left out of the text (family_parity.lua, ADDED):
+-- 5ab01d3 had none of them, and test_casting.lua checks them.
 -- A re-export that changes what a Wildly player sees fails here. Check the
 -- difference, and only then record the new text, saying why in the PR.
 ------------------------------------------------------------
@@ -140,6 +142,10 @@ local cases = {
     { name = "no Family/ files", ns = {} },
     { name = "another recipe interface", ns = { family = { API = 2, recipes = { DRUID = function() return {} end } } } },
     { name = "Family.lua without Druid.lua", ns = { family = { API = 1, recipes = {} } } },
+    { name = "no Settings.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
+        ClassSheet = function() end } } },
+    { name = "no ClassSheet.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
+        Settings = function() return {} end } } },
 }
 local realCreateFrame = CreateFrame
 for _, case in ipairs(cases) do
@@ -175,7 +181,8 @@ do
         end
     end
     CreateFrame = realCreateFrame
-    H.eq(loaded, 4, "Druid.lua, the adapter, the config and the addon load, in the TOC's order")
+    H.eq(loaded, 6, "Druid.lua, the two settings files, the adapter, the config and the addon load, "
+        .. "in the TOC's order")
     H.eq(#errors, 0, "Family.lua missing: no Lua error from any file: " .. table.concat(errors, "; "))
     H.eq(ns.family, nil, "Druid.lua registered nothing")
     H.eq(ns.druid, nil, "and no recipe was built")

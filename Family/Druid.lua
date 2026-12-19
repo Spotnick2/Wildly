@@ -228,12 +228,21 @@ F.recipes.DRUID = function(host)
         end,
         names = { [17021] = "Wild Berries", [17026] = "Wild Thornroot" },
     }
+    -- The reagent a group cast spends, for a host's settings (Buffy's Casting & Reagents
+    -- examples): by the Gift's rank, read now, else said generically.
+    C.groupReagent = function()
+        local itemID = GIFT_REAGENTS[FindGiftRank()]
+        if itemID then return { name = C.restock.names[itemID], icon = ItemIcon(itemID) } end
+        return { name = (MARK.grp or "Gift of the Wild") .. "'s reagent", icon = ItemIcon(nil) }
+    end
     C.previewFooterItems = function()
         return { { itemID = 17021, icon = ItemIcon(17021), usedBy = MARK.grp } }
     end
     C.icon = DRUID_ICON
     C.enabledKeys = { mark = "trackMark" }
     C.modeKeys = {}
+    -- The buffs hunter and warlock pets never take (MembersFor), for the settings sheet.
+    C.petFiltered = { mark = true }
     C.thornsModes = { unpack(THORNS_MODES) }
     C.effectiveMode, C.isTank = EffectiveMode, IsTank
     C.instances = {}

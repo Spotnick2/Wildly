@@ -106,18 +106,22 @@ WoW.dispatch("BAG_UPDATE")
 -- The options panel, every control
 ------------------------------------------------------------
 
-local panel = _G["WildlyOptionsPanel"]
-run(panel, "OnShow")
-for _, key in ipairs({ "trackMark", "trackPets", "showSolo", "lockFrame", "showClickHints" }) do
-    local box = _G["WildlyCB_" .. key]
-    if box then
-        box:SetChecked(not box:GetChecked())
-        run(box, "OnClick")
-    end
+local TC = Wildly._testConfig
+TC.page():Show()
+WoW.flushTimers()
+local c = TC.options.controls
+for _, key in ipairs({ "trackMark", "trackPets", "showSolo", "lockFrame", "showClickHints", "buffDuration" }) do
+    c[key]:SetChecked(not c[key]:GetChecked())
+    run(c[key], "OnClick")
+    run(c[key], "OnEnter")
+    run(c[key], "OnLeave")
 end
-for _, mode in ipairs({ "default", "tanks", "self", "everyone", "disabled" }) do
-    run(_G["WildlyRB_thorns_" .. mode], "OnClick")
+for _, key in ipairs({ "thornsMode", "popoverSide", "groupMode" }) do
+    for _, text in ipairs(WoW.choices(c[key])) do WoW.pick(c[key], text) end
 end
+c.frameAlpha.Slider:SetValue(0.5)
+c.groupMinCount.Slider:SetValue(5)
+TC.page():Hide()
 
 ------------------------------------------------------------
 -- Every slash command
@@ -134,7 +138,9 @@ WoW.flushTimers()
 ------------------------------------------------------------
 
 local recorded = Kit.checkMethods()
-H.check(recorded >= 120, "the exercise reached the window, popover, footer and panel ("
+-- 118 since #93: the options page uses the shared widgets, which call fewer
+-- methods than the hand-built panel did.
+H.check(recorded >= 115, "the exercise reached the window, popover, footer and panel ("
     .. recorded .. " recorded)")
 
 H.done("test_methods")

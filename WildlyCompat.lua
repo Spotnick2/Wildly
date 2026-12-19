@@ -30,9 +30,12 @@ Wildly = Wildly or {}
 -- opts into guarded by `ui.RefusalEvents`. r40 retires the build watch (#101):
 -- Settings no longer needs measuredOnBuild, which Wildly stopped passing (#68).
 -- r41 and r42 fix a minimized window's preview and its title; Wildly's window
--- minimizes but has no preview, so nothing changes in it. Keep this equal to
--- the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 42
+-- minimizes but has no preview, so nothing changes in it. r44 and r45 read the
+-- window's buffDuration and groupMin, r47 shows a member you just cast on as
+-- unread rather than missing, and r48 counts who needs a group buff by the
+-- single form's range: the client gives none for a group form (#93). Keep this
+-- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
+local NEEDS_MINOR = 48
 
 -- Wildly's own record of the events this client rejected, for
 -- `/dump Wildly.eventFailures`. The library also keeps it, as

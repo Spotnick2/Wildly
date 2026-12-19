@@ -100,15 +100,17 @@ H.eq(entries[3], "WildlyCompat.lua", "then the bridge that asks it for Wildly's 
 -- client reads either, and the tests, the deploy and CI load them as given.
 H.eq(entries[4], "Family/Family.lua", "then the recipe registry, Buffy's Family/Family.lua")
 H.eq(entries[5], "Family/Druid.lua", "then Buffy's Druid recipe, which registers in it")
-H.eq(entries[6], "WildlyFamily.lua", "then the adapter that calls the recipe")
-H.eq(entries[7], "WildlyConfig.lua", "then the config, which reads Wildly.API and the recipe at file scope")
-H.eq(entries[8], "Wildly.lua", "then the addon proper")
-H.eq(#entries, 8, "and nothing else loads")
+H.eq(entries[6], "Family/Settings.lua", "then the options widgets Buffy and Wildly share (#93)")
+H.eq(entries[7], "Family/ClassSheet.lua", "then the class sheet built with them")
+H.eq(entries[8], "WildlyFamily.lua", "then the adapter that calls the recipe")
+H.eq(entries[9], "WildlyConfig.lua", "then the config, which reads Wildly.API and the recipe at file scope")
+H.eq(entries[10], "Wildly.lua", "then the addon proper")
+H.eq(#entries, 10, "and nothing else loads")
 -- Exactly what family.pin names, so a re-export that adds a class adds it to
 -- the TOC too, and the package check (which reads the TOC) ships it.
 local pin = assert(H.readFile("family.pin"), "family.pin not found")
 local pinned = (pin:match("\nfiles=([^\r\n]*)") or ""):gsub("%s+$", "")
-H.eq(pinned, "Family/Family.lua Family/Druid.lua", "family.pin names the two files the TOC loads")
+H.eq(pinned, table.concat(entries, " ", 4, 7), "family.pin names the files the TOC loads, in its order")
 
 ------------------------------------------------------------
 -- Both libraries are embedded, pinned, and never committed

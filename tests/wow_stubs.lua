@@ -65,5 +65,71 @@ WoW.allowGlobal(
     "Wildly_ForceRebuild", "Wildly_ApplyAlpha", "Wildly_OnSoloToggle",
     "Wildly_OpenConfig", "Wildly_SetConfig", "Wildly_GetFrameAlpha",
     "Wildly_IsBuffEnabled", "Wildly_FrameLocked", "Wildly_PopoverSide",
-    "Wildly_ShowClickHints", "Wildly_ShowSolo"
+    "Wildly_ShowClickHints", "Wildly_ShowSolo",
+    "Wildly_ScheduleRefresh", "Wildly_BuffDuration", "Wildly_GroupMin"
 )
+
+------------------------------------------------------------
+-- The templates the options page uses (Family/Settings.lua, #93)
+--
+-- WowTestKit #155: the kit doesn't have these two yet, so they are modelled here, after
+-- Buffy's tests/harness.lua and the same source (wow-ui-source, branch
+-- forever, 71346). Mixin methods are set on the frame itself, as a mixin's
+-- are, so the methods check sees only the widget API behind them.
+-- - MinimalSliderWithSteppersTemplate (Shared/Slider/MinimalSlider.lua): Init
+--   (its 4th number is the count of intervals), SetValue, SetEnabled and
+--   RegisterCallback, whose callback gets (owner, value).
+-- - WowStyle1DropdownTemplate (Blizzard_Menu's DropdownButtonMixin): SetupMenu
+--   and GenerateMenu, which runs the generator on a description recording its
+--   radios. WoW.choices and WoW.pick read and click them.
+------------------------------------------------------------
+
+MinimalSliderWithSteppersMixin = { Event = { OnValueChanged = "OnValueChanged" } }
+WoW.templates.MinimalSliderWithSteppersTemplate = function(w)
+    w.Slider = CreateFrame("Slider", nil, w, "MinimalSliderTemplate")
+    w.Back, w.Forward = CreateFrame("Button", nil, w), CreateFrame("Button", nil, w)
+    local callback
+    rawset(w, "RegisterCallback", function(_, _, fn, owner) callback = { fn, owner } end)
+    rawset(w, "Init", function(self, value, lo, hi, steps)
+        self.Slider:SetMinMaxValues(lo, hi)
+        self.Slider:SetValueStep((hi - lo) / steps)
+        self.Slider:SetValue(value)
+        self.Slider:SetScript("OnValueChanged", function(_, v)
+            if callback then callback[1](callback[2], v) end
+        end)
+    end)
+    rawset(w, "SetEnabled", function(self, on)
+        self.Slider:SetEnabled(on) self.Back:SetEnabled(on) self.Forward:SetEnabled(on)
+    end)
+    rawset(w, "SetValue", function(self, v) self.Slider:SetValue(v) end)
+end
+WoW.templates.WowStyle1DropdownTemplate = function(w)
+    rawset(w, "SetupMenu", function(self, generator) self.generator = generator end)
+    rawset(w, "GenerateMenu", function(self)
+        local root = { radios = {} }
+        function root:CreateRadio(text, isSelected, setSelected)
+            self.radios[#self.radios + 1] = { text = text, isSelected = isSelected, setSelected = setSelected }
+        end
+        self.generator(self, root)
+        self.menu = root
+    end)
+end
+
+-- A dropdown's choices in order, and the one it shows as selected.
+function WoW.choices(dd)
+    dd:GenerateMenu()
+    local list, selected = {}, nil
+    for _, r in ipairs(dd.menu.radios) do
+        list[#list + 1] = r.text
+        if r.isSelected() then selected = r.text end
+    end
+    return list, selected
+end
+-- The player picks a choice by its text. False if there is none.
+function WoW.pick(dd, text)
+    dd:GenerateMenu()
+    for _, r in ipairs(dd.menu.radios) do
+        if r.text == text then r.setSelected() return true end
+    end
+    return false
+end

@@ -155,6 +155,13 @@ local ui = Wildly.GB.UI({
     locked      = function() return Wildly_FrameLocked and Wildly_FrameLocked() or false end,
     popoverSide = function() return Wildly_PopoverSide and Wildly_PopoverSide() or "auto" end,
     showClickHints = function() return not Wildly_ShowClickHints or Wildly_ShowClickHints() end,
+    -- What the Mark row's left click spends (LibGroupBuffs r44 and r45, #93).
+    -- Without the config file: at will, the library's default.
+    buffDuration = function() return Wildly_BuffDuration and Wildly_BuffDuration() or false end,
+    groupMin = function()
+        if Wildly_GroupMin then return Wildly_GroupMin() end
+        return nil
+    end,
     getPos = function()
         if not WildlyDB then return nil, "WildlyDB was nil" end
         if not WildlyDB.pos then return nil, "WildlyDB.pos was nil" end
@@ -470,24 +477,35 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/wildly reset|r      reset window position")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/wildly pos|r        why the window is where it is")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/wildly help|r       this message")
-        -- Describe the mapping that is actually live: without Gift of the Wild
-        -- left-click is single-target.
+        -- Describe the mapping that is actually live: what the Mark row's
+        -- left click casts depends on knowing Gift of the Wild and on the
+        -- option that says when to use it. Solo it is the single buff.
         Say("Main frame rows:")
-        if MARK.hasGroup then
-            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   Gift of the Wild (Mark row); Thorns on the Thorns row")
-            DEFAULT_CHAT_FRAME:AddMessage("  Right-click  single buff on the first person missing it")
+        local groupMin = Wildly_GroupMin and Wildly_GroupMin()
+        if MARK.hasGroup and groupMin ~= 0 then
+            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   Mark row: Gift of the Wild in a group"
+                .. (groupMin and (" when " .. groupMin .. " or more need it") or "")
+                .. ", otherwise the single buff")
+            DEFAULT_CHAT_FRAME:AddMessage("  Right-click  single buff: someone missing it first")
         else
-            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   buff the first person missing it")
-            DEFAULT_CHAT_FRAME:AddMessage("  Right-click  same (no Gift of the Wild known yet)")
+            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   single buff: someone missing it first")
+            DEFAULT_CHAT_FRAME:AddMessage("  Right-click  same ("
+                .. (MARK.hasGroup and "Single buffs only is on" or "no Gift of the Wild known yet") .. ")")
         end
         DEFAULT_CHAT_FRAME:AddMessage("  Mouseover    open per-member popover")
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
-        DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person (left casts Gift when known)")
+        DEFAULT_CHAT_FRAME:AddMessage("  Left-click   the row's left-click spell, aimed at that person")
+        DEFAULT_CHAT_FRAME:AddMessage("  Right-click  the single buff on that person")
+        -- The duration check is the row's alone (LibGroupBuffs' RaidPick).
+        if MARK.hasGroup and groupMin ~= 0 and Wildly_BuffDuration and Wildly_BuffDuration() then
+            DEFAULT_CHAT_FRAME:AddMessage("  Skip unnecessary group recasts covers only the row: a left"
+                .. " click here can spend a reagent even when nobody needs the buff")
+        end
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
-        DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = buff state unreadable, with no cached reading")
+        DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now: never seen, or you cast it since")
         PrintSpellReport()
 
     elseif cmd == "config" or cmd == "options" or cmd == "settings" or cmd == "opt" then

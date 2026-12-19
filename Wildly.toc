@@ -14,6 +14,8 @@ Libs\LibGroupBuffs-1.0\LibGroupBuffs-1.0.xml
 WildlyCompat.lua
 Family/Family.lua
 Family/Druid.lua
+Family/Settings.lua
+Family/ClassSheet.lua
 WildlyFamily.lua
 WildlyConfig.lua
 Wildly.lua

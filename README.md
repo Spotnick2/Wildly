@@ -30,15 +30,20 @@ uses it.
 
 * **One row per group, per buff**, colour-coded by how many people are missing it, with the lowest
   remaining timer on the bar.
-* **One-click buffing.** On the Mark of the Wild row, left-click casts Gift of the Wild on the
-  group; right-click casts Mark of the Wild on one member: someone missing it (in range first), or
-  when everyone has it, the one whose buff ends soonest. Thorns has no group spell, so both of its
+* **One-click buffing.** In a group, left-click on the Mark of the Wild row casts Gift of the Wild,
+  even when everyone already has it, for a reagent each time; solo, it casts Mark of the Wild.
+  Right-click casts Mark of the Wild on one member: someone missing it (in range first), or when
+  everyone has it, the one whose buff ends soonest. Thorns has no group spell, so both of its
   clicks cast Thorns on one member, chosen the same way. No targeting.
+* **You decide when Gift is spent.** In the options, the left click can prefer Gift, use it only
+  when a set number of members need it, or never use it. **Skip unnecessary group recasts** makes
+  it cast Gift only when someone is missing the buff or has under 10 minutes of it left. It covers
+  only the row's own left click: a left click on a member in the popover can still spend a reagent.
 * **Works before you have Gift of the Wild.** While you only know Mark of the Wild, both clicks
   on its row cast Mark of the Wild. Nothing is wired to a spell you do not have.
 * **Thorns where it belongs.** Choose who the Thorns row covers: the group's tanks (or you, if it
   has none), tanks only, yourself, everyone, or nobody. Everyone includes pets when
-  **Track pets** is enabled; self and tank modes cover players only.
+  **Include eligible pets** is enabled; self and tank modes cover players only.
 * **Per-member popover.** Mouse over a row for the full list with range indicators and per-person
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
@@ -56,7 +61,8 @@ combat wait until combat ends. Minimized state lasts for this session; `/reload`
 or logging in expands the window again. **X** closes the window.
 
 In the popover, **? beside the class icon** means spell range is unknown.
-**? instead of a timer** means the buff cannot be read and there is no cached reading.
+**? instead of a timer** means the buff can't be read right now, and either Wildly has never read it,
+or it last saw the buff missing and you have cast it since.
 
 ```
 /wildly          toggle the window
