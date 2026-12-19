@@ -196,5 +196,42 @@ text = help()
 H.check(text:find("Single buffs only is on", 1, true) ~= nil
     and not text:find("Gift of the Wild in a group", 1, true), "and single buffs only")
 H.eq(text:find(ROW_ONLY, 1, true), nil, "where no group buff is cast, nor anything to skip")
+H.check(text:find("the single buff on that person", 1, true) ~= nil, "and a right click in the popover is the single buff")
+
+------------------------------------------------------------
+-- Gift learned without Mark (#99): there is no single form to swap in, so
+-- both clicks cast Gift under every choice, and the texts say so.
+------------------------------------------------------------
+
+local mark
+for _, row in ipairs(T.rows()) do
+    if row._active and row._def and row._def.id == "mark" then mark = row._def end
+end
+WoW.knownSpells[mark.snglID] = nil
+WoW.dispatch("SPELLS_CHANGED")
+WoW.flushTimers()
+T.UpdateUI()
+H.check(mark.hasGroup and not mark.hasSingle, "Gift is learned, Mark is not")
+Wildly_SetConfig("groupMinCount", 40)
+for _, mode in ipairs({ "never", "min", "always" }) do
+    Wildly_SetConfig("groupMode", mode)
+    H.eq((leftClick()), "Gift of the Wild", mode .. ": the left click is Gift without Mark")
+    H.eq((wired()), "Gift of the Wild", mode .. ": and so is the wired one")
+    for _, row in ipairs(T.rows()) do
+        if row._active and row._def == mark then
+            H.eq(row:GetAttribute("spell2"), "Gift of the Wild", mode .. ": and the right click")
+        end
+    end
+    text = help()
+    H.check(text:find("Gift of the Wild, for a reagent (Mark of the Wild isn't learned)", 1, true) ~= nil,
+        mode .. ": help says so")
+    H.eq(text:find("Single buffs only is on", 1, true) or text:find("otherwise the single buff", 1, true)
+        or text:find("the single buff on that person", 1, true), nil, mode .. ": and promises no single buff")
+    H.check(text:find(ROW_ONLY, 1, true) ~= nil, mode .. ": the recast option still applies to Gift")
+end
+c.groupMode:GetScript("OnEnter")(c.groupMode)
+H.check(WoW.tooltipText():find("If you haven't learned Mark of the Wild, both clicks always cast Gift of the Wild, for a reagent.", 1, true) ~= nil,
+    "and the options page's tooltip")
+c.groupMode:GetScript("OnLeave")(c.groupMode)
 
 H.done("test_casting")

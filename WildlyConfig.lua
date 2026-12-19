@@ -418,7 +418,10 @@ local function CastingRows(col, list, Relayout)
             .. "otherwise " .. single .. " on one member. A member needs it when they're missing "
             .. "it, or have under 10 minutes of it left. Only members in range of " .. single
             .. ", whose buffs can be read, count.\n"
-            .. "Single buffs only: " .. single .. ", so no reagent is spent.",
+            .. "Single buffs only: " .. single .. ", so no reagent is spent.\n"
+            -- LibGroupBuffs' ClickSpells and LeftForm: no single form, nothing to swap in (#99).
+            .. "If you haven't learned " .. single .. ", both clicks always cast " .. group
+            .. ", for a reagent.",
     })
     list[#list + 1] = O.Slider(box, "groupMinCount", "Members who must need it", {
         min = 1, max = 40, steps = 39, default = CASTING.groupMinCount.default,
