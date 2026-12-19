@@ -27,7 +27,7 @@ local THORNS_MODES = {}
 for _, mode in ipairs(DRUID.thornsModes) do THORNS_MODES[mode] = true end
 
 -- Wildly's own, and only the keys WildlyDB already stores: Buffy's recipe has
--- more defaults (growDirection, autoBuyGift, ...), which never reach WildlyDB.
+-- more defaults (growDirection, frameScale, ...), which never reach WildlyDB.
 -- The values the two share are checked equal in tests/test_family.lua, so a
 -- re-export that changes one is a decision, not a drift.
 local DEFAULTS = {
@@ -55,6 +55,18 @@ local CASTING = {
     end },
     groupMinCount = { default = 3, valid = function(v)
         return type(v) == "number" and v >= 1 and v <= 40 and v == math.floor(v)
+    end },
+}
+
+-- Buying the Gift reagent at a vendor (#50). The keys, like the reagent itself,
+-- are the recipe's (DRUID.restock); tests/test_restock.lua checks they and the
+-- defaults match. Off unless the player asks: it spends gold.
+--   autoBuyGift  buy when a vendor opens
+--   giftTarget   how many to have in the bags
+local RESTOCK = {
+    autoBuyGift = { default = false, valid = function(v) return type(v) == "boolean" end },
+    giftTarget  = { default = 80, valid = function(v)
+        return type(v) == "number" and v >= 1 and v <= 200 and v == math.floor(v)
     end },
 }
 
@@ -183,10 +195,12 @@ function Wildly_EnsureDefaults()
         db.thornsMode = thorns
         settings:Changed("thornsMode")
     end
-    for k, rule in pairs(CASTING) do
-        if not rule.valid(db[k]) then
-            db[k] = rule.default
-            settings:Changed(k)
+    for _, rules in ipairs({ CASTING, RESTOCK }) do
+        for k, rule in pairs(rules) do
+            if not rule.valid(db[k]) then
+                db[k] = rule.default
+                settings:Changed(k)
+            end
         end
     end
     -- The build a development copy last announced, up to v1.1.2 (#68).
@@ -350,12 +364,13 @@ local O = ns.family.Settings(host)
 -- The settings Wildly saves, as the answer to the sheet's "does this addon
 -- save that key?" (host.Stores). Written out, not read from WildlyDB or
 -- DEFAULTS: a key left in an old saved file must not bring back a control, and
--- the recipe knows settings Wildly doesn't have (Gift restocking, #50).
+-- the recipe knows settings Wildly doesn't have (the window's scale, say).
 local STORED = {
     trackMark = true, thornsMode = true, trackPets = true,
     showSolo = true, lockFrame = true, showClickHints = true,
     frameAlpha = true, popoverSide = true,
     buffDuration = true, groupMode = true, groupMinCount = true,
+    autoBuyGift = true, giftTarget = true,
 }
 function ns.StoresSetting(key) return STORED[key] == true end
 
@@ -379,6 +394,9 @@ function ns.ApplySetting(key, value)
         -- The library reads these at every click; the aim already wired to the
         -- rows, which a click in combat uses, needs a refresh.
         if Wildly_ScheduleRefresh then Wildly_ScheduleRefresh() end
+    elseif RESTOCK[key] then
+        -- Read when a vendor opens: nothing in the window shows it.
+        return
     else
         -- Show or hide the window first, then draw it.
         if key == "showSolo" and Wildly_OnSoloToggle then Wildly_OnSoloToggle(value) end
@@ -451,6 +469,26 @@ local function CastingRows(col, list, Relayout)
         .. "spell a button held when combat started.")
 end
 
+local function RestockRows(col, list, Relayout)
+    local restock, mark = DRUID.restock, MarkDef()
+    O.Section(col, "Vendor restocking")
+    local box = O.Group(col)
+    O.Desc(box, "While Buffy is loaded, Wildly buys nothing: restocking is Buffy's, even if it's off there.")
+    list[#list + 1] = O.Check(box, restock.enabledKey, restock.label, {
+        onChange = Relayout,
+        tooltip = "When you open a vendor that sells it, buys the reagent for the rank of " .. mark.grp
+            .. " you know, up to the target, as your gold and bag space allow. Only while "
+            .. mark.sngl .. " is tracked.\n"
+            .. "While Buffy is loaded, Wildly buys nothing, even if restocking is off in Buffy. "
+            .. "This setting is kept for when Buffy isn't loaded.",
+    })
+    list[#list + 1] = O.Slider(box, restock.targetKey, restock.targetLabel, {
+        min = 1, max = 200, steps = 199, default = RESTOCK.giftTarget.default,
+        format = function(v) return tostring(math.floor(v + 0.5)) end,
+        shown = function() return host.Get(restock.enabledKey) == true end,
+    })
+end
+
 local function WindowRows(col, list)
     O.Section(col, "Window")
     local box = O.Group(col)
@@ -486,6 +524,7 @@ local function RegisterPanel()
         return ns.family.ClassSheet(O, host, DRUID, {
             extra = function(col, list)
                 CastingRows(col, list, Relayout)
+                RestockRows(col, list, Relayout)
                 WindowRows(col, list)
             end,
         })(self, content)
@@ -535,6 +574,7 @@ end
 Wildly._testConfig = {
     DEFAULTS           = DEFAULTS,
     CASTING            = CASTING,
+    RESTOCK            = RESTOCK,
     STORED             = STORED,
     THORNS_MODES       = THORNS_MODES,
     DurationStore      = DurationStore,

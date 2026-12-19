@@ -80,8 +80,8 @@ H.check(page.header.sub:GetText():find("Settings for this character.", 1, true) 
 H.eq(written(), "", "building it writes nothing")
 H.eq(asked(), "", "and asks the window for nothing")
 
--- Exactly the settings Wildly saves have a control: no Gift restocking, which
--- the recipe has and Wildly doesn't (#50), and nothing saved left without one.
+-- Exactly the settings Wildly saves have a control: none for a setting the
+-- recipe has and Wildly doesn't, and nothing saved left without one.
 local controls = {}
 for key in pairs(O.controls) do controls[#controls + 1] = key end
 table.sort(controls)
@@ -92,11 +92,12 @@ H.eq(table.concat(controls, ","), table.concat(stored, ","), "a control for each
 local saves = {}
 for key in pairs(TC.DEFAULTS) do saves[key] = true end
 for key in pairs(TC.CASTING) do saves[key] = true end
+for key in pairs(TC.RESTOCK) do saves[key] = true end
 for key in pairs(saves) do H.eq(TC.host.Stores(key), true, "the host says it stores " .. key) end
 for key in pairs(TC.STORED) do H.check(saves[key], key .. " has a default") end
-WildlyDB.autoBuyGift = true
-H.eq(TC.host.Stores("autoBuyGift"), false, "a key left in an old file isn't one Wildly stores")
-WildlyDB.autoBuyGift = nil
+WildlyDB.frameScale = 1
+H.eq(TC.host.Stores("frameScale"), false, "a key left in an old file isn't one Wildly stores")
+WildlyDB.frameScale = nil
 
 local c, sheet = O.controls, page.sheet
 
@@ -116,6 +117,7 @@ for key, effect in pairs({
     trackMark = "ForceRebuild", trackPets = "ForceRebuild",
     lockFrame = "ForceRebuild", showClickHints = "ForceRebuild",
     showSolo = "OnSoloToggle,ForceRebuild", buffDuration = "ScheduleRefresh",
+    autoBuyGift = "",
 }) do
     local now = WildlyDB[key]
     H.eq(c[key]:GetChecked(), now, key .. "'s box shows the saved value")

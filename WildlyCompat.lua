@@ -33,9 +33,11 @@ Wildly = Wildly or {}
 -- minimizes but has no preview, so nothing changes in it. r44 and r45 read the
 -- window's buffDuration and groupMin, r47 shows a member you just cast on as
 -- unread rather than missing, and r48 counts who needs a group buff by the
--- single form's range: the client gives none for a group form (#93). Keep this
+-- single form's range: the client gives none for a group form (#93). r49 gives
+-- what restocking reads: gold that says when it's hidden, the bag room in parts
+-- and the vendor's limit per purchase (#50). Keep this
 -- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 48
+local NEEDS_MINOR = 49
 
 -- Wildly's own record of the events this client rejected, for
 -- `/dump Wildly.eventFailures`. The library also keeps it, as
@@ -195,6 +197,14 @@ end
 
 Wildly.GB = GB
 Wildly.API = GB.API
+
+-- Is Buffy loaded? Then restocking is Buffy's, and Wildly buys nothing (#50).
+-- Asked when a vendor opens, not at load: either addon can load first. A client
+-- that can't answer counts as yes, since the mistake to avoid is buying twice.
+function Wildly.BuffyLoaded()
+    local ok, loaded = pcall(function() return C_AddOns.IsAddOnLoaded("Buffy") end)
+    return not ok or loaded == true
+end
 
 -- Event registration, with the failures reported. Wildly code must use this,
 -- never the library's registration directly (tests/test_bridge.lua enforces

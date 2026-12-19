@@ -69,6 +69,15 @@ WoW.allowGlobal(
     "Wildly_ScheduleRefresh", "Wildly_BuffDuration", "Wildly_GroupMin"
 )
 
+-- Which other addons are loaded, as C_AddOns.IsAddOnLoaded answers it: loaded or
+-- loading, then loaded (forever-api 71542). WoW.loadedAddons[name] = true.
+WoW.loadedAddons = {}
+table.insert(WoW.onReset, function() WoW.loadedAddons = {} end)
+function C_AddOns.IsAddOnLoaded(name)
+    local loaded = WoW.loadedAddons[name] == true
+    return loaded, loaded
+end
+
 ------------------------------------------------------------
 -- The templates the options page uses (Family/Settings.lua, #93)
 --

@@ -31,7 +31,8 @@ clicks cast Thorns on one member, chosen the same way.
 **You decide when Gift is spent:** whenever you click, only when a set number of members need it,
 only when someone is missing it or about to lose it, or never. Waiting until someone needs it covers
 the row's own left click: left-clicking a member in the popover can still spend a reagent. Wildly
-counts your Wild Berries or Wild Thornroot for the Gift rank you know.
+counts your Wild Berries or Wild Thornroot for the Gift rank you know, and can restock them when you
+open a vendor, up to a target you set (off by default, and left to Buffy while Buffy is loaded).
 
 ## Thorns where it belongs
 

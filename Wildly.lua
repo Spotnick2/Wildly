@@ -259,6 +259,85 @@ function Wildly_ApplyAlpha()
     ui:ApplyAppearance()
 end
 
+-- ─── A vendor visit ──────────────────────────────────────────────────────────
+--
+-- Buying the Gift reagent when a vendor opens (#50), off by default. Copied from
+-- Buffy's buyer ("A vendor visit (#130)" in Buffy.lua, at family.pin's commit):
+-- the recipe names the reagent for the Gift rank known (none when Mark is off,
+-- Gift isn't learned or its rank can't be read), LibGroupBuffs reads the facts,
+-- Family/'s PlanRestock decides how many and in which calls, and Wildly makes
+-- the calls, keeps one pending record per item and says what arrived.
+--
+-- While Buffy is loaded, Wildly buys nothing, even with Buffy's restocking off
+-- (the owner's rule, Buffy#130).
+
+local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cffff7c0a[Wildly]|r " .. text) end
+
+local RESTOCK = DRUID.restock
+local GetSetting = ns.familyHost.Get
+local PlanRestock = ns.family.PlanRestock
+
+-- [itemID] = { before, requested }: what was asked for and hasn't settled. It is
+-- also what stops a second visit buying the same shortfall twice.
+local pendingRestock = {}
+-- How long a purchase may take to reach the bags, in seconds.
+local RESTOCK_TIMEOUT = 10
+
+-- A record settles once everything requested has arrived, or at its timeout with
+-- whatever did arrive. Until then a bag update (any bag, any reason) leaves it
+-- be. The report never says more than Wildly asked for: the same item bought by
+-- hand in between isn't Wildly's.
+local function SettleRestock(itemID, record, timedOut)
+    local gained = API.CountItem(itemID) - record.before
+    if gained < record.requested and not timedOut then return end
+    pendingRestock[itemID] = nil
+    gained = math.min(gained, record.requested)
+    if gained > 0 then
+        Say("Bought " .. gained .. " " .. (RESTOCK.names[itemID] or "reagents") .. ".")
+    end
+end
+
+local function ReportRestock()
+    for itemID, record in pairs(pendingRestock) do SettleRestock(itemID, record, false) end
+end
+
+local function RestockReagents()
+    if GetSetting(RESTOCK.enabledKey) ~= true or Wildly.BuffyLoaded() then return end
+    local wanted = {}
+    for _, itemID in ipairs(RESTOCK.items()) do wanted[itemID] = true end
+    local offers = {}
+    for index = 1, API.MerchantItemCount() do
+        local itemID, info = API.MerchantItem(index)
+        if itemID and wanted[itemID] and not pendingRestock[itemID] then
+            local partial, empty, stackSize = API.BagRoom(itemID)
+            offers[#offers + 1] = { index = index, itemID = itemID, info = info,
+                count = API.CountItem(itemID), partial = partial, empty = empty, stackSize = stackSize,
+                maxPerCall = API.MerchantItemMaxStack(index) }
+        end
+    end
+    if #offers == 0 then return end
+    local plan = PlanRestock({ target = GetSetting(RESTOCK.targetKey), money = API.Money(), offers = offers })
+    for _, item in ipairs(plan) do
+        local itemID, before, bought = item.itemID, API.CountItem(item.itemID), 0
+        -- A call that raises a Lua error ends this item's purchase. A refusal the
+        -- client reports afterwards (a UI error) doesn't stop the later calls: the
+        -- record then settles on what arrives.
+        for _, n in ipairs(item.calls) do
+            if not API.BuyMerchantItem(item.index, n) then break end
+            bought = bought + n
+        end
+        if bought > 0 then
+            local record = { before = before, requested = bought }
+            pendingRestock[itemID] = record
+            -- This purchase's own timeout: a timer whose record was settled or
+            -- replaced by a newer purchase does nothing.
+            C_Timer.After(RESTOCK_TIMEOUT, function()
+                if pendingRestock[itemID] == record then SettleRestock(itemID, record, true) end
+            end)
+        end
+    end
+end
+
 -- ─── Events ──────────────────────────────────────────────────────────────────
 
 -- RegisterEvent throws on an unknown event name on this client, so every
@@ -287,7 +366,10 @@ Wildly.RegisterEvents(evtFrame,
     -- Who is a tank decides the Thorns row. Both declared in the 69977 dump;
     -- which one this client actually fires on a role change is unmeasured.
     "PLAYER_ROLES_ASSIGNED",
-    "ROLE_CHANGED_INFORM")
+    "ROLE_CHANGED_INFORM",
+    -- Buying the Gift reagent, and what of it has arrived (#50).
+    "MERCHANT_SHOW",
+    "BAG_UPDATE_DELAYED")
 
 evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     if event == "PLAYER_LOGIN" then
@@ -385,12 +467,16 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
 
     elseif event == "BAG_UPDATE" then
         if ui:IsVisible() then ui:RefreshFooter() end
+
+    elseif event == "MERCHANT_SHOW" then
+        RestockReagents()
+
+    elseif event == "BAG_UPDATE_DELAYED" then
+        ReportRestock()
     end
 end)
 
 -- ─── Slash commands ──────────────────────────────────────────────────────────
-
-local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cffff7c0a[Wildly]|r " .. text) end
 
 -- ─── Spell report ────────────────────────────────────────────────────────────
 -- The names Wildly matches auras against, as this client gave them, printed
@@ -513,6 +599,14 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
         DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now: never seen, or you cast it since")
+        local buying = GetSetting(RESTOCK.enabledKey) == true
+        Say("Vendor restocking: " .. (buying and "on" or "off"))
+        if buying then
+            DEFAULT_CHAT_FRAME:AddMessage("  Buys the reagent for your Gift of the Wild rank at a vendor,"
+                .. " up to " .. tostring(GetSetting(RESTOCK.targetKey)))
+        end
+        DEFAULT_CHAT_FRAME:AddMessage("  While Buffy is loaded" .. (Wildly.BuffyLoaded() and " (it is now)" or "")
+            .. ", Wildly buys nothing, even if restocking is off in Buffy")
         PrintSpellReport()
 
     elseif cmd == "config" or cmd == "options" or cmd == "settings" or cmd == "opt" then
