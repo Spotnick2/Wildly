@@ -144,12 +144,15 @@ local cases = {
     { name = "another recipe interface", ns = { family = { API = 2, recipes = { DRUID = function() return {} end } } } },
     { name = "Family.lua without Druid.lua", ns = { family = { API = 1, recipes = {} } } },
     { name = "no Settings.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
-        ClassSheet = function() end, PlanRestock = function() end } } },
+        ClassSheet = function() end, PlanRestock = function() end, AuraAction = function() end } } },
     { name = "no ClassSheet.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
-        Settings = function() return {} end, PlanRestock = function() end } } },
+        Settings = function() return {} end, PlanRestock = function() end, AuraAction = function() end } } },
     { name = "Family.lua without the restock planner", ns = { family = { API = 1,
         recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
-        ClassSheet = function() end } } },
+        ClassSheet = function() end, AuraAction = function() end } } },
+    { name = "Family.lua without the aura rule", ns = { family = { API = 1,
+        recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
+        ClassSheet = function() end, PlanRestock = function() end } } },
 }
 local realCreateFrame = CreateFrame
 for _, case in ipairs(cases) do

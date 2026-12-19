@@ -191,8 +191,12 @@ then what the window needs for that key, `ns.ApplySetting`), `Stores` (Wildly's 
 the keys it saves, `STORED`: a key not in it gets no control), and the page's title, scope and icon.
 A new setting goes into `STORED` and into `DEFAULTS`, `CASTING` or `RESTOCK`; `tests/test_options.lua` holds
 them together. It refuses a recipe interface (`ns.family.API`) other than the one it
-was written for, or a missing settings file or restock planner, says so once in chat, and `WildlyConfig.lua` and `Wildly.lua` then stop at their
-first line, as they do for a missing library. The recipe has more defaults than Wildly (Buffy's
+was written for, or a missing settings file, restock planner or aura rule, says so once in chat, and
+`WildlyConfig.lua` and `Wildly.lua` then stop at their first line, as they do for a missing library.
+`ns.auraAction` is Buffy's `F.AuraAction` for this host (#104): on `UNIT_AURA`, `Wildly.lua` asks the
+engine first, then refreshes only on `"refresh"`. The Druid recipe has no aura reopen, so `"latch"`
+and `"reopen"` can't come back; one that gains it needs both handled (Buffy's `docs/FAMILY.md`, "Host
+events"). The recipe has more defaults than Wildly (Buffy's
 `growDirection`, `showReagents`, `frameScale`). `WildlyDB` stores
 none of them, and `DEFAULTS` stays Wildly's own list.
 

@@ -411,7 +411,13 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         vis:ReadyCheck()
 
     elseif event == "UNIT_AURA" then
-        if AuraEventIsRelevant(arg1, arg2) then ui:ScheduleRefresh() end
+        -- The engine first, whatever the window does: it also clears remembered
+        -- cast refusals. Then Buffy's shared rule (#104, docs/FAMILY.md there).
+        if AuraEventIsRelevant(arg1, arg2)
+            and ns.auraAction(arg1, ui:IsVisible(), InCombatLockdown()) == "refresh"
+        then
+            ui:ScheduleRefresh()
+        end
 
     elseif event == "UNIT_PET" then
         -- Pet summoned or dismissed: rebuild to add/remove pet rows. Prune
