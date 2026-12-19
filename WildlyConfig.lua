@@ -410,7 +410,7 @@ local function CastingRows(col, list, Relayout)
     O.Section(col, "Left-click in a group")
     local box = O.Group(col)
     O.Desc(box, "For the " .. single .. " row. Solo, or before you learn " .. group
-        .. ", the left click casts " .. single .. ". The right click always does.")
+        .. ", the left click casts " .. single .. ". The right click is for " .. single .. " too.")
     list[#list + 1] = O.Dropdown(box, "groupMode", "Left click", GROUP_CHOICES, {
         width = 220, onChange = Relayout,
         tooltip = "Prefer the group buff: " .. group .. ", one reagent per cast.\n"
@@ -431,8 +431,8 @@ local function CastingRows(col, list, Relayout)
             .. "On: it casts only when someone is missing the buff or has under 10 minutes of it "
             .. "left; otherwise there's nothing to cast.\n"
             .. "Off: it recasts " .. group .. " whenever you click, for a reagent each time.\n"
-            .. "For the row only: a click on a member in the popover always casts, even when "
-            .. "nobody needs it, so it can spend a reagent.",
+            .. "This setting covers only the row's own left click. A left click on a member in the "
+            .. "popover doesn't use it, so it can spend a reagent even when nobody needs the buff.",
     })
     O.Desc(box, "In combat, a change here reaches the buttons after the fight: the game keeps the "
         .. "spell a button held when combat started.")

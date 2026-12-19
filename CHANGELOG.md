@@ -6,8 +6,8 @@
 - **When the left click spends a reagent** is now yours to choose, on the options page: prefer Gift
   of the Wild, use it only when a set number of members need it, or cast single buffs only.
 - **Skip unnecessary group recasts**: the left click casts Gift only when someone is missing the
-  buff or has under 10 minutes of it left. Off by default. It applies to the row: a click on a member
-  in the popover always casts.
+  buff or has under 10 minutes of it left. Off by default. It covers only the row's own left click: a
+  left click on a member in the popover can still spend a reagent.
 
 ### Changed
 - In a group, left-click on the Mark of the Wild row casts Gift of the Wild even when everyone has

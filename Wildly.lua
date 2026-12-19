@@ -499,8 +499,8 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Right-click  the single buff on that person")
         -- The duration check is the row's alone (LibGroupBuffs' RaidPick).
         if MARK.hasGroup and groupMin ~= 0 and Wildly_BuffDuration and Wildly_BuffDuration() then
-            DEFAULT_CHAT_FRAME:AddMessage("  Skip unnecessary group recasts is for the row only: here a"
-                .. " click always casts, and Gift of the Wild spends a reagent")
+            DEFAULT_CHAT_FRAME:AddMessage("  Skip unnecessary group recasts covers only the row: a left"
+                .. " click here can spend a reagent even when nobody needs the buff")
         end
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")

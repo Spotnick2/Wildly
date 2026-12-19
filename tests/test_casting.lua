@@ -144,8 +144,13 @@ local member = T.popRows()[1]
 member._scripts.PreClick(member, "LeftButton")
 H.eq(member:GetAttribute("spell1"), "Gift of the Wild", "in the popover, a left click is still Gift")
 H.check(member:GetAttribute("unit1") ~= nil, "at that member, though everyone has it")
+-- Not a promise to cast, though: nothing is cast at somebody offline.
+WoW.units[member._unit].connected = false
+member._scripts.PreClick(member, "LeftButton")
+H.eq(member:GetAttribute("spell1"), nil, "unless they are offline")
+WoW.units[member._unit].connected = true
 c.buffDuration:GetScript("OnEnter")(c.buffDuration)
-H.check(WoW.tooltipText():find("For the row only", 1, true) ~= nil, "which the option's tooltip says")
+H.check(WoW.tooltipText():find("covers only the row's own left click", 1, true) ~= nil, "which the option's tooltip says")
 c.buffDuration:GetScript("OnLeave")(c.buffDuration)
 WoW.ClearAuras("party1")
 T.UpdateUI()
@@ -180,7 +185,7 @@ H.check(help():find("when 4 or more need it", 1, true) ~= nil, "help names the m
 Wildly_SetConfig("groupMode", "always")
 local text = help()
 H.check(text:find("Gift of the Wild in a group,", 1, true) ~= nil, "and the plain group click")
-local ROW_ONLY = "Skip unnecessary group recasts is for the row only"
+local ROW_ONLY = "Skip unnecessary group recasts covers only the row"
 H.eq(WildlyDB.buffDuration, true, "with the recast option on")
 H.check(text:find(ROW_ONLY, 1, true) ~= nil, "help says it leaves the popover's clicks alone")
 Wildly_SetConfig("buffDuration", false)

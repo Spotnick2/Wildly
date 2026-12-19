@@ -37,8 +37,8 @@ uses it.
   clicks cast Thorns on one member, chosen the same way. No targeting.
 * **You decide when Gift is spent.** In the options, the left click can prefer Gift, use it only
   when a set number of members need it, or never use it. **Skip unnecessary group recasts** makes
-  it cast Gift only when someone is missing the buff or has under 10 minutes of it left. That's for
-  the row: a click on a member in the popover always casts, so it can still spend a reagent.
+  it cast Gift only when someone is missing the buff or has under 10 minutes of it left. It covers
+  only the row's own left click: a left click on a member in the popover can still spend a reagent.
 * **Works before you have Gift of the Wild.** While you only know Mark of the Wild, both clicks
   on its row cast Mark of the Wild. Nothing is wired to a spell you do not have.
 * **Thorns where it belongs.** Choose who the Thorns row covers: the group's tanks (or you, if it
