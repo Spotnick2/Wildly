@@ -482,7 +482,13 @@ SlashCmdList["WILDLY"] = function(msg)
         -- option that says when to use it. Solo it is the single buff.
         Say("Main frame rows:")
         local groupMin = Wildly_GroupMin and Wildly_GroupMin()
-        if MARK.hasGroup and groupMin ~= 0 then
+        -- Gift without Mark: the library has no single form to cast (#99).
+        local onlyGroup = MARK.hasGroup and not MARK.hasSingle
+        if onlyGroup then
+            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   Mark row: Gift of the Wild, for a reagent"
+                .. " (Mark of the Wild isn't learned)")
+            DEFAULT_CHAT_FRAME:AddMessage("  Right-click  same; on the Thorns row, Thorns")
+        elseif MARK.hasGroup and groupMin ~= 0 then
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   Mark row: Gift of the Wild in a group"
                 .. (groupMin and (" when " .. groupMin .. " or more need it") or "")
                 .. ", otherwise the single buff")
@@ -496,9 +502,10 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
         DEFAULT_CHAT_FRAME:AddMessage("  Left-click   the row's left-click spell, aimed at that person")
-        DEFAULT_CHAT_FRAME:AddMessage("  Right-click  the single buff on that person")
+        DEFAULT_CHAT_FRAME:AddMessage("  Right-click  the "
+            .. (onlyGroup and "row's right-click spell, aimed at" or "single buff on") .. " that person")
         -- The duration check is the row's alone (LibGroupBuffs' RaidPick).
-        if MARK.hasGroup and groupMin ~= 0 and Wildly_BuffDuration and Wildly_BuffDuration() then
+        if MARK.hasGroup and (onlyGroup or groupMin ~= 0) and Wildly_BuffDuration and Wildly_BuffDuration() then
             DEFAULT_CHAT_FRAME:AddMessage("  Skip unnecessary group recasts covers only the row: a left"
                 .. " click here can spend a reagent even when nobody needs the buff")
         end
