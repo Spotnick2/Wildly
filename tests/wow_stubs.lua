@@ -72,7 +72,7 @@ WoW.allowGlobal(
 ------------------------------------------------------------
 -- The templates the options page uses (Family/Settings.lua, #93)
 --
--- The shared stub doesn't have these two yet, so they are modelled here, after
+-- WowTestKit #155: the kit doesn't have these two yet, so they are modelled here, after
 -- Buffy's tests/harness.lua and the same source (wow-ui-source, branch
 -- forever, 71346). Mixin methods are set on the frame itself, as a mixin's
 -- are, so the methods check sees only the widget API behind them.
