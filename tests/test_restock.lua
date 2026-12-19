@@ -93,7 +93,7 @@ visit()
 H.eq(Total(), 60, "rank 1 buys Wild Berries, to the target only")
 WoW.itemCounts[BERRIES] = 80
 bags()
-H.check(Said("Bought 60 Wild Berries."), "and says so once they arrive")
+H.check(Said("Restock: 60 more Wild Berries in your bags."), "and says so once they arrive")
 visit()
 H.eq(Total(), 60, "at the target, another visit buys nothing")
 druid("Rank 2")
@@ -104,7 +104,7 @@ visit()
 H.eq(Calls(), "7", "but Wild Thornroot, within the vendor's stock")
 WoW.itemCounts[THORNROOT] = 7
 bags()
-H.check(Said("Bought 7 Wild Thornroot."), "by its name")
+H.check(Said("Restock: 7 more Wild Thornroot in your bags."), "by its name")
 for _, rank in ipairs({ "Rank 3", "Unknown rank" }) do
     druid(rank)
     visit()
@@ -209,7 +209,7 @@ H.eq(asked, 2, "an error ends the purchase")
 H.eq(Calls(), "20", "after the call before it")
 WoW.itemCounts[BERRIES] = 40
 bags()
-H.check(Said("Bought 20 Wild Berries."), "which is the one reported")
+H.check(Said("Restock: 20 more Wild Berries in your bags."), "which is the one reported")
 
 ------------------------------------------------------------
 -- The record: no second purchase while one is on its way, one report of it
@@ -220,30 +220,30 @@ visit()
 visit()
 H.eq(Total(), 60, "a second visit doesn't buy the same shortfall again")
 bags()
-H.check(not Said("Bought"), "a bag update before they arrive says nothing")
+H.check(not Said("Restock:"), "a bag update before they arrive says nothing")
 visit()
 H.eq(Total(), 60, "nor does it allow a second purchase")
 WoW.itemCounts[BERRIES] = 60
 bags()
-H.check(not Said("Bought"), "40 of 60 arrived: not yet")
+H.check(not Said("Restock:"), "40 of 60 arrived: not yet")
 WoW.itemCounts[BERRIES] = 80
 bags()
 bags()
 WoW.flushTimers()
 local reports = 0
-for _, m in ipairs(WoW.messages) do if m:find("Bought", 1, true) then reports = reports + 1 end end
-H.check(Said("Bought 60 Wild Berries.") and reports == 1, "all arrived: said once")
+for _, m in ipairs(WoW.messages) do if m:find("Restock:", 1, true) then reports = reports + 1 end end
+H.check(Said("Restock: 60 more Wild Berries in your bags.") and reports == 1, "all arrived: said once")
 
 druid()
 visit()
 WoW.itemCounts[BERRIES] = 50
 bags()
 WoW.flushTimers()
-H.check(Said("Bought 30 Wild Berries."), "at the timeout: what did arrive")
+H.check(Said("Restock: 30 more Wild Berries in your bags."), "at the timeout: what did arrive")
 druid()
 visit()
 WoW.flushTimers()
-H.check(not Said("Bought"), "nothing arrived: nothing said")
+H.check(not Said("Restock:"), "nothing arrived: nothing said")
 visit()
 H.eq(Total(), 120, "and the next visit may buy again")
 
@@ -251,7 +251,17 @@ druid()
 visit()
 WoW.itemCounts[BERRIES] = 85
 bags()
-H.check(Said("Bought 60 Wild Berries."), "berries bought by hand meanwhile aren't Wildly's")
+H.check(Said("Restock: 65 more Wild Berries in your bags.") and not Said("Bought"),
+    "5 bought by hand meanwhile: the bags' gain, never \"Bought\"")
+
+-- 40 of the 60 arrived and 20 bought by hand: the client doesn't say which is
+-- which, so the report doesn't claim them (Codex on Magely#114).
+druid()
+visit()
+WoW.itemCounts[BERRIES] = 20 + 40 + 20
+bags()
+H.check(Said("Restock: 60 more Wild Berries in your bags."), "40 bought and 20 by hand: 60 more in the bags")
+H.check(not Said("Bought"), "never \"Bought\"")
 
 -- An older purchase's timer leaves a newer record alone.
 druid()
@@ -268,7 +278,7 @@ visit()
 H.eq(Total(), 40, "the first one's timer left the second's record")
 WoW.itemCounts[BERRIES] = 80
 bags()
-H.check(Said("Bought 40 Wild Berries."), "which is reported when it arrives")
+H.check(Said("Restock: 40 more Wild Berries in your bags."), "which is reported when it arrives")
 
 ------------------------------------------------------------
 -- Buffy always (the owner's rule, Buffy#130): while it's loaded, Wildly buys

@@ -556,7 +556,9 @@ game only if that fails too (#101).
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: the right reagent for the known Gift rank, and its count.
 - Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is
-  said once; a second visit buys nothing; with Buffy loaded, Wildly buys nothing.
+  said once ("Restock: N more ... in your bags."), and the gold spent is the listed price of what was
+  asked (auto-repair off, or it spends too); a second visit buys nothing; with Buffy loaded, Wildly
+  buys nothing.
 - Options panel: every control.
 
 ## Workflow

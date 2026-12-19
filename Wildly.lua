@@ -285,15 +285,16 @@ local RESTOCK_TIMEOUT = 10
 
 -- A record settles once everything requested has arrived, or at its timeout with
 -- whatever did arrive. Until then a bag update (any bag, any reason) leaves it
--- be. The report never says more than Wildly asked for: the same item bought by
--- hand in between isn't Wildly's.
+-- be. The report says what the bags gained since the purchase, not what Wildly
+-- bought: the client doesn't say which purchase an item came from, so 40 of
+-- Wildly's 60 plus 20 bought by hand would otherwise read as "Bought 60" (Codex on
+-- Magely#114, the family's wording).
 local function SettleRestock(itemID, record, timedOut)
     local gained = API.CountItem(itemID) - record.before
     if gained < record.requested and not timedOut then return end
     pendingRestock[itemID] = nil
-    gained = math.min(gained, record.requested)
     if gained > 0 then
-        Say("Bought " .. gained .. " " .. (RESTOCK.names[itemID] or "reagents") .. ".")
+        Say("Restock: " .. gained .. " more " .. (RESTOCK.names[itemID] or "reagents") .. " in your bags.")
     end
 end
 
