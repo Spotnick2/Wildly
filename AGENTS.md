@@ -532,6 +532,10 @@ pwsh Tools\deploy.ps1
 /reload
 ```
 
+**When the deploy added a file, exit the game fully and start it again instead** (#97): `/reload`
+gives "Error loading" for a file that wasn't there when the client started. The deploy's last lines
+say which of the two it needs.
+
 - AddOn list: enabled **and not flagged out of date**.
 - `/wildly help | config | show | hide | reset | pos`; drag the frame.
 - Rows appear for what the Druid actually knows; no Gift wiring when Gift is not known.

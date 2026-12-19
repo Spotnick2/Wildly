@@ -76,7 +76,8 @@ pwsh tests/run.ps1 -Library "$TMP/LibGroupBuffs" -LibGlass "$TMP/LibGlass"
 - **`test_deploy.ps1`** — runs `Tools/deploy.ps1` into temporary folders, through an absolute path,
   a relative one, one holding `..`, one ending in a slash and a drive root (a `subst` letter,
   removed after): each deploy must hold exactly the
-  files the TOC lists, with stale ones purged (#94). `run.ps1` runs it last. CI doesn't: it runs
+  files the TOC lists, with stale ones purged (#94). It also checks the last lines: a deploy that
+  added a file asks for a full restart of the game, any other for `/reload` (#97). `run.ps1` runs it last. CI doesn't: it runs
   on Linux.
 
 ## Test files
