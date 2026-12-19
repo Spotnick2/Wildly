@@ -532,9 +532,9 @@ pwsh Tools\deploy.ps1
 /reload
 ```
 
-**When the deploy added a file, exit the game fully and start it again instead** (#97): `/reload`
-gives "Error loading" for a file that wasn't there when the client started. The deploy's last lines
-say which of the two it needs.
+`/reload` is enough, new files included (porting guide, section 5). If a new file gives "Error
+loading", `/reload` again: the first one may have started before the deploy finished. Restart the
+game only if that fails too (#101).
 
 - AddOn list: enabled **and not flagged out of date**.
 - `/wildly help | config | show | hide | reset | pos`; drag the frame.

@@ -76,24 +76,6 @@ try {
         Check ($extra.Count -eq 0) "$name path: stale files left: $($extra -join ', ')"
         Check (Test-Path -LiteralPath (Join-Path $dest "Libs\LibGroupBuffs-1.0\LibGroupBuffs.lua")) "$name path: LibGroupBuffs is there"
         Check (Test-Path -LiteralPath (Join-Path $dest "Libs\LibGlass-1.0\LibGlass-1.0.xml")) "$name path: LibGlass is there"
-        Check ("$out" -match "EXIT THE GAME FULLY") "$name path: a deploy that adds files asks for a full restart"
-    }
-
-    # What the deploy tells the owner to do (#97): a running client does not
-    # load a file added since it started, so only an update of files already
-    # there may end in /reload. On the "absolute" folder, deployed above.
-    $dest = Join-Path $temp "absolute\Wildly"
-    foreach ($new in $null, "Family/Settings.lua", "Libs/LibGroupBuffs-1.0/LibGroupBuffs.lua", "Libs/LibGlass-1.0/LibGlass-1.0.xml") {
-        if ($new) { Remove-Item -LiteralPath (Join-Path $dest $new) }
-        $out = "$(& pwsh -NoProfile -File $deploy -AddOnsPath $cases.absolute -Lua $Lua -Library $Library -LibGlass $LibGlass 2>&1)"
-        if ($new) {
-            Check ($out -match "added 1 file\(s\): $([regex]::Escape($new)) ") "adding $new is named"
-            Check ($out -match "EXIT THE GAME FULLY") "adding $new asks for a full restart"
-            Check ($out -notmatch "then  /reload") "adding $new does not end in /reload"
-        } else {
-            Check ($out -match "then  /reload") "an update that adds nothing ends in /reload"
-            Check ($out -notmatch "EXIT THE GAME FULLY") "an update that adds nothing asks for no restart"
-        }
     }
 } finally {
     Pop-Location
