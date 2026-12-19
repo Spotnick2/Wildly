@@ -16,6 +16,7 @@
   settings are kept.
 - In combat, a member last seen without the buff shows `?` once you have cast it on them, instead of
   staying marked as missing until the fight ends.
+- Uses LibGroupBuffs-1.0 r48 (was r42). LibGlass is still r13.
 
 ## v1.2.0 - 2026-12-10
 

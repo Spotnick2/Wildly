@@ -150,8 +150,8 @@ H.check(WoW.pick(c.groupMode, "Group buff at a set minimum"), "a set minimum")
 c.groupMinCount.Slider:SetValue(2)
 H.eq((leftClick()), "Mark of the Wild", "one member needs it, below a minimum of 2: Mark")
 c.groupMinCount.Slider:SetValue(1)
--- Fails on LibGroupBuffs r47, which counts only members whose range to Gift
--- reads in range, so nobody (LibGroupBuffs#138).
+-- LibGroupBuffs r47 counted nobody here: it asked for the range to Gift. r48
+-- goes by the single form's (LibGroupBuffs#138).
 H.eq((leftClick()), "Gift of the Wild", "at a minimum of 1: Gift")
 
 ------------------------------------------------------------

@@ -416,7 +416,8 @@ local function CastingRows(col, list, Relayout)
         tooltip = "Prefer the group buff: " .. group .. ", one reagent per cast.\n"
             .. "Group buff at a set minimum: " .. group .. " when enough members need it, "
             .. "otherwise " .. single .. " on one member. A member needs it when they're missing "
-            .. "it, or have under 10 minutes of it left.\n"
+            .. "it, or have under 10 minutes of it left. Only members in range of " .. single
+            .. ", whose buffs can be read, count.\n"
             .. "Single buffs only: " .. single .. ", so no reagent is spent.",
     })
     list[#list + 1] = O.Slider(box, "groupMinCount", "Members who must need it", {
