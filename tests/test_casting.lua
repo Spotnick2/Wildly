@@ -207,11 +207,34 @@ local mark
 for _, row in ipairs(T.rows()) do
     if row._active and row._def and row._def.id == "mark" then mark = row._def end
 end
+-- The text above the choices, as the page shows it when opened.
+local function summary()
+    TC.page():Hide()
+    TC.page():Show()
+    WoW.flushTimers()
+    local found
+    for _, w in pairs(WoW.widgets) do
+        local ok, s = pcall(function() return w:GetText() end)
+        if ok and type(s) == "string" and s:find("For the Mark of the Wild row.", 1, true) == 1 then
+            H.eq(found, nil, "one summary on the page")
+            found = s
+        end
+    end
+    return found or ""
+end
+local function skipShown() return c.buffDuration:GetParent():IsShown() end
+H.check(summary():find("The right click is for Mark of the Wild too.", 1, true) ~= nil, "with Mark learned, the summary names it")
+H.eq(skipShown(), false, "and single buffs only has no recast box")
+
 WoW.knownSpells[mark.snglID] = nil
 WoW.dispatch("SPELLS_CHANGED")
 WoW.flushTimers()
 T.UpdateUI()
 H.check(mark.hasGroup and not mark.hasSingle, "Gift is learned, Mark is not")
+local ANY_CLICK = "any click that casts uses Gift of the Wild, for a reagent"
+text = summary()
+H.check(text:find(ANY_CLICK .. ": left or right, and solo too.", 1, true) ~= nil, "the summary says what casts: " .. text)
+H.eq(text:find("casts Mark of the Wild", 1, true), nil, "and promises no Mark")
 Wildly_SetConfig("groupMinCount", 40)
 for _, mode in ipairs({ "never", "min", "always" }) do
     Wildly_SetConfig("groupMode", mode)
@@ -228,9 +251,21 @@ for _, mode in ipairs({ "never", "min", "always" }) do
     H.eq(text:find("Single buffs only is on", 1, true) or text:find("otherwise the single buff", 1, true)
         or text:find("the single buff on that person", 1, true), nil, mode .. ": and promises no single buff")
     H.check(text:find(ROW_ONLY, 1, true) ~= nil, mode .. ": the recast option still applies to Gift")
+    -- So its box must be there to turn it off (Codex on #100).
+    summary()
+    H.eq(skipShown(), true, mode .. ": and its box is on the page")
+    for _, unit in ipairs({ "player", "party1", "party2" }) do WoW.SetAura(unit, "Gift of the Wild", 3600, 3000) end
+    T.UpdateUI()
+    H.eq(select(2, leftClick()), nil, mode .. ": on, nothing to cast while everyone has it")
+    c.buffDuration:SetChecked(false)
+    c.buffDuration:GetScript("OnClick")(c.buffDuration)
+    H.check(select(2, leftClick()) ~= nil, mode .. ": off, it casts at will")
+    Wildly_SetConfig("buffDuration", true)
+    WoW.ClearAuras("party1") -- somebody to cast on, for the next choice
+    T.UpdateUI()
 end
 c.groupMode:GetScript("OnEnter")(c.groupMode)
-H.check(WoW.tooltipText():find("If you haven't learned Mark of the Wild, both clicks always cast Gift of the Wild, for a reagent.", 1, true) ~= nil,
+H.check(WoW.tooltipText():find("If you haven't learned Mark of the Wild, " .. ANY_CLICK .. ", whatever you choose here.", 1, true) ~= nil,
     "and the options page's tooltip")
 c.groupMode:GetScript("OnLeave")(c.groupMode)
 

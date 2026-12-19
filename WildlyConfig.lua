@@ -409,8 +409,18 @@ local function CastingRows(col, list, Relayout)
     local single, group = mark.sngl, mark.grp
     O.Section(col, "Left-click in a group")
     local box = O.Group(col)
-    O.Desc(box, "For the " .. single .. " row. Solo, or before you learn " .. group
-        .. ", the left click casts " .. single .. ". The right click is for " .. single .. " too.")
+    -- The group form learned without the single: LibGroupBuffs' ClickSpells and
+    -- LeftForm have no single form to swap in, so any click that casts uses the
+    -- group form, whatever the choice (#99). Read at each layout.
+    local function OnlyGroup() return mark.hasGroup and not mark.hasSingle end
+    O.Desc(box, function()
+        if OnlyGroup() then
+            return "For the " .. single .. " row. You haven't learned " .. single .. ", so any click "
+                .. "that casts uses " .. group .. ", for a reagent: left or right, and solo too."
+        end
+        return "For the " .. single .. " row. Solo, or before you learn " .. group
+            .. ", the left click casts " .. single .. ". The right click is for " .. single .. " too."
+    end)
     list[#list + 1] = O.Dropdown(box, "groupMode", "Left click", GROUP_CHOICES, {
         width = 220, onChange = Relayout,
         tooltip = "Prefer the group buff: " .. group .. ", one reagent per cast.\n"
@@ -419,9 +429,8 @@ local function CastingRows(col, list, Relayout)
             .. "it, or have under 10 minutes of it left. Only members in range of " .. single
             .. ", whose buffs can be read, count.\n"
             .. "Single buffs only: " .. single .. ", so no reagent is spent.\n"
-            -- LibGroupBuffs' ClickSpells and LeftForm: no single form, nothing to swap in (#99).
-            .. "If you haven't learned " .. single .. ", both clicks always cast " .. group
-            .. ", for a reagent.",
+            .. "If you haven't learned " .. single .. ", any click that casts uses " .. group
+            .. ", for a reagent, whatever you choose here.",
     })
     list[#list + 1] = O.Slider(box, "groupMinCount", "Members who must need it", {
         min = 1, max = 40, steps = 39, default = CASTING.groupMinCount.default,
@@ -429,7 +438,8 @@ local function CastingRows(col, list, Relayout)
         shown = function() return host.Get("groupMode") == "min" end,
     })
     list[#list + 1] = O.Check(box, "buffDuration", "Skip unnecessary group recasts", {
-        shown = function() return host.Get("groupMode") ~= "never" end,
+        -- Wherever a left click can cast the group form, so it can be turned off there.
+        shown = function() return host.Get("groupMode") ~= "never" or OnlyGroup() end,
         tooltip = "For a left click that casts " .. group .. ".\n"
             .. "On: it casts only when someone is missing the buff or has under 10 minutes of it "
             .. "left; otherwise there's nothing to cast.\n"
