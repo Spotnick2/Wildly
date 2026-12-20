@@ -214,11 +214,9 @@ local vis = Wildly.GB.Visibility({
 -- only: a refusal on a pet (Thorns on Everyone, pets tracked) isn't recorded. The
 -- library learns it from these events, so each one goes to it whole, from a
 -- frame of its own: the main handler below passes on only two arguments.
-if ui.RefusalEvents then
-    local refusalFrame = CreateFrame("Frame")
-    Wildly.RegisterEvents(refusalFrame, unpack(ui:RefusalEvents()))
-    refusalFrame:SetScript("OnEvent", function(_, event, ...) ui:RefusalEvent(event, ...) end)
-end
+-- It gets its events at a druid's login (RegisterGameplayEvents).
+local refusalFrame = CreateFrame("Frame")
+refusalFrame:SetScript("OnEvent", function(_, event, ...) ui:RefusalEvent(event, ...) end)
 
 -- ─── Global hooks for WildlyConfig.lua ──────────────────────────────────────
 
@@ -345,32 +343,39 @@ end
 -- registration goes through the bridge, which reports what it skipped rather
 -- than leaving a handler silently dead.
 local evtFrame = CreateFrame("Frame", "WildlyEvents")
-Wildly.RegisterEvents(evtFrame,
-    "PLAYER_LOGIN",
-    "READY_CHECK",
-    "UNIT_AURA",
-    "UNIT_PET",
-    "RAID_ROSTER_UPDATE",
-    "GROUP_ROSTER_UPDATE",
-    -- The client saying you JOINED, rather than us inferring it from the
-    -- roster changing. It fires: Blizzard's own UI for this build registers
-    -- and acts on it (Blizzard_DamageMeter/DamageMeter.lua:78,
-    -- Blizzard_QuickJoin/QuickJoin.lua:19, in C:/Projects/WoW/wow-ui-source).
-    -- The roster heuristic stays as the fallback anyway - it costs nothing
-    -- and covers every join we can see for ourselves.
-    "GROUP_JOINED",
-    "PLAYER_TALENT_UPDATE",
-    "ACTIVE_TALENT_GROUP_CHANGED",
-    "PLAYER_REGEN_ENABLED",
-    "BAG_UPDATE",
-    "SPELLS_CHANGED",
-    -- Who is a tank decides the Thorns row. Both declared in the 69977 dump;
-    -- which one this client actually fires on a role change is unmeasured.
-    "PLAYER_ROLES_ASSIGNED",
-    "ROLE_CHANGED_INFORM",
-    -- Buying the Gift reagent, and what of it has arrived (#50).
-    "MERCHANT_SHOW",
-    "BAG_UPDATE_DELAYED")
+Wildly.RegisterEvents(evtFrame, "PLAYER_LOGIN")
+
+-- Everything else waits until login has read a druid (#108), so another class
+-- is never called for an aura, a cast or a bag change. A new event goes here,
+-- never at file scope.
+local function RegisterGameplayEvents()
+    Wildly.RegisterEvents(evtFrame,
+        "READY_CHECK",
+        "UNIT_AURA",
+        "UNIT_PET",
+        "RAID_ROSTER_UPDATE",
+        "GROUP_ROSTER_UPDATE",
+        -- The client saying you JOINED, rather than us inferring it from the
+        -- roster changing. It fires: Blizzard's own UI for this build registers
+        -- and acts on it (Blizzard_DamageMeter/DamageMeter.lua:78,
+        -- Blizzard_QuickJoin/QuickJoin.lua:19, in C:/Projects/WoW/wow-ui-source).
+        -- The roster heuristic stays as the fallback anyway - it costs nothing
+        -- and covers every join we can see for ourselves.
+        "GROUP_JOINED",
+        "PLAYER_TALENT_UPDATE",
+        "ACTIVE_TALENT_GROUP_CHANGED",
+        "PLAYER_REGEN_ENABLED",
+        "BAG_UPDATE",
+        "SPELLS_CHANGED",
+        -- Who is a tank decides the Thorns row. Both declared in the 69977 dump;
+        -- which one this client actually fires on a role change is unmeasured.
+        "PLAYER_ROLES_ASSIGNED",
+        "ROLE_CHANGED_INFORM",
+        -- Buying the Gift reagent, and what of it has arrived (#50).
+        "MERCHANT_SHOW",
+        "BAG_UPDATE_DELAYED")
+    Wildly.RegisterEvents(refusalFrame, unpack(ui:RefusalEvents()))
+end
 
 evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     if event == "PLAYER_LOGIN" then
@@ -378,6 +383,7 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         g_IsDruid = (cls == "DRUID")
         -- Class-specific: on anyone else Wildly builds nothing and says nothing.
         if not g_IsDruid then return end
+        RegisterGameplayEvents()
 
         Wildly_EnsureDefaults()
         ForgetTanks()
@@ -712,6 +718,7 @@ Wildly._test = {
     mainFrame        = function() return ui.main end,
     popFrame         = function() return ui.pop end,
     eventFrame       = function() return evtFrame end,
+    refusalFrame     = function() return refusalFrame end,
     CloseUI          = function(...) return ui:Close(...) end,
     RefreshTimers    = function() return ui:RefreshTimers() end,
     RefreshFooter    = function() return ui:RefreshFooter() end,

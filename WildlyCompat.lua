@@ -26,8 +26,8 @@ Wildly = Wildly or {}
 -- lib:New arrived, r28 where lib:Refusal says why it refused, and r34 where
 -- SpellReport counts names of unknown origin apart (/wildly help). r35 moved
 -- the shared test stub onto WowTestKit, and r36 draws the window's text in
--- LibGlass's per-language font. r39 adds refusal memory (#97), which Wildly
--- opts into guarded by `ui.RefusalEvents`. r40 retires the build watch (#101):
+-- LibGlass's per-language font. r39 adds refusal memory (#97), whose
+-- events Wildly forwards (`ui:RefusalEvents()`). r40 retires the build watch (#101):
 -- Settings no longer needs measuredOnBuild, which Wildly stopped passing (#68).
 -- r41 and r42 fix a minimized window's preview and its title; Wildly's window
 -- minimizes but has no preview, so nothing changes in it. r44 and r45 read the

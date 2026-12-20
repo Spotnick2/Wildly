@@ -31,6 +31,7 @@ local function setup(known)
     WoW.SetUnit("party2", { name = "Priest", guid = "P2", class = "PRIEST" })
     WoW.groupMembers = 3
     WoW.SetAura("player", H.NAME.MARK_SINGLE, 3600, 3000, H.SPELL.MARK_SINGLE)
+    WoW.dispatch("PLAYER_LOGIN")     -- a druid's login asks for the refusal events (#108)
 end
 
 local function markRow()
@@ -83,9 +84,7 @@ end
 
 -- A pet coming or going prunes the engine: routine cache upkeep (r39 records
 -- no refusal for a pet: its name isn't unique).
--- Wildly's handler acts only once PLAYER_LOGIN found a Druid.
 do
-    WoW.dispatch("PLAYER_LOGIN")
     local pruned, real = 0, T.engine.PruneCache
     T.engine.PruneCache = function(...) pruned = pruned + 1; return real(...) end
     WoW.dispatch("UNIT_PET", "party1")
