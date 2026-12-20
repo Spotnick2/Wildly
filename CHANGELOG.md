@@ -20,6 +20,8 @@ restocking haven't been checked in game yet.
 - In a group, left-click on the Mark of the Wild row casts Gift of the Wild even when everyone has
   it, as PallyPower does, for a reagent each time. Solo, it casts Mark of the Wild, which lasts as
   long and costs no reagent.
+- Whenever the left click casts Mark of the Wild, it now skips a member the game just refused it on
+  ("A more powerful spell is already active"), as the right click does.
 - The options page has a new layout: the one Buffy shows for a druid, with Wildly's own settings
   under it. Your settings are kept.
 - In combat, a member last seen without the buff is shown in a muted color, and as `?` once you have
