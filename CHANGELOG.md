@@ -1,6 +1,9 @@
 # Wildly Changelog
 
-## Unreleased
+## v1.3.0 - 2026-12-20
+
+This release has passed offline tests. The new left-click choices, the options page and vendor
+restocking haven't been checked in game yet.
 
 ### Added
 - **When the left click spends a reagent** is now yours to choose, on the options page: prefer Gift
@@ -9,20 +12,27 @@
   buff or has under 10 minutes of it left. Off by default. It covers only the row's own left click: a
   left click on a member in the popover can still spend a reagent.
 - **Vendor restocking**: when you open a vendor that sells it, Wildly can buy the reagent for the
-  Gift of the Wild rank you know, up to a target you set (80 to start with). Off by default. While
-  Buffy is loaded, Wildly buys nothing, even if restocking is off in Buffy.
+  Gift of the Wild rank you know, up to a target you set (80 to start with). Off by default. It buys
+  nothing if it can't confirm your rank. While Buffy is loaded, Wildly buys nothing, even if
+  restocking is off in Buffy.
 
 ### Changed
 - In a group, left-click on the Mark of the Wild row casts Gift of the Wild even when everyone has
   it, as PallyPower does, for a reagent each time. Solo, it casts Mark of the Wild, which lasts as
   long and costs no reagent.
-- The options page is the one Buffy shows for a druid, with Wildly's own settings under it. Your
-  settings are kept.
-- In combat, a member last seen without the buff shows `?` once you have cast it on them, instead of
-  staying marked as missing until the fight ends.
+- The options page has a new layout: the one Buffy shows for a druid, with Wildly's own settings
+  under it. Your settings are kept.
+- In combat, a member last seen without the buff is shown in a muted color, and as `?` once you have
+  cast it on them, until their buffs can be read again. Before, they stayed marked as missing until
+  the fight ended.
 - On other classes, Wildly no longer listens to the game's events after login. It already did nothing
   with them.
 - Uses LibGroupBuffs-1.0 r49 (was r42). LibGlass is still r13.
+
+### Fixed
+- Once you knew Gift of the Wild, the popover showed `?` beside every member's class icon, because
+  the game gives no range for group buffs. Members within Mark of the Wild's range now show as in
+  range. Past that, the `?` stays: Gift may still reach them.
 
 ## v1.2.0 - 2026-12-10
 

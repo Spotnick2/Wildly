@@ -64,9 +64,11 @@ Use the header **-** to minimize to the title bar and **+** to restore. Requests
 combat wait until combat ends. Minimized state lasts for this session; `/reload`
 or logging in expands the window again. **X** closes the window.
 
-In the popover, **? beside the class icon** means spell range is unknown.
+In the popover, **? beside the class icon** means spell range is unknown. When the left click casts
+Gift of the Wild, that includes anyone beyond Mark of the Wild's range: the game gives no range for
+Gift, which may still reach them.
 **? instead of a timer** means the buff can't be read right now, and either Wildly has never read it,
-or it last saw the buff missing and you have cast it since.
+or it was missing or ran out and you have cast it since.
 
 ```
 /wildly          toggle the window
@@ -82,8 +84,10 @@ The window opens on its own when you join a group. Wildly does nothing on other 
 Settings and window position persist between sessions.
 
 **Row colours:** green = everyone has it · yellow = some missing, or some can't be read right now ·
-red = nobody has it · grey `?` = no member's buff can be read right now (the client hides aura data during combat, so
-Wildly keeps counting down from the last reading instead of guessing).
+red = nobody has it · grey `?` = no member's buff can be read right now. The client hides aura data
+during combat, so Wildly keeps counting down from its last reading. It shows `?` when it has none, or
+when the buff was missing or ran out and you have cast it since. A muted count or **MISS** also comes
+from that last reading.
 
 ---
 
@@ -119,13 +123,18 @@ durations from live auras and keeps them until the game's Interface version chan
 client build. In the default Thorns
 mode, if no group member has a tank role or raid main-tank assignment, Wildly tracks Thorns on you.
 
+Vendor restocking, the choices for what the left click casts and the new options page have passed
+offline tests, but haven't been checked in game yet. Restocking spends your gold, so it's off until
+you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
+
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
 English client has no font for it.
 
-Forever can hide aura data during combat. Wildly uses its last observation and shows `?` if no
-reliable reading is available. Window movement, closing and minimize/restore requests made during
-combat take effect after combat ends.
+Forever can hide aura data during combat. Wildly then uses its last observation. It shows `?` for a
+member it has never read, and for one whose buff was missing or ran out and you have cast it since: it
+can't tell whether the cast reached them until their buffs can be read again. Window movement, closing
+and minimize/restore requests made during combat take effect after combat ends.
 
 If the game refuses Mark of the Wild or Thorns with "A more powerful spell is already active" out
 of combat, because something stronger is already on that member, and the refused cast was the rank
