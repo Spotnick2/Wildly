@@ -183,6 +183,14 @@ blobs. **Never edit `Family/` here.** To take a newer recipe:
    before #75. A difference there is a change players will see: check it, and record the new
    text only with the reason in the PR.
 3. One Wildly PR: the pin bump and whatever the adapter needs.
+4. Say so on the Buffy issue the family manifest names for each shared behaviour the new pin adopts
+   or changes.
+
+**The family manifest is Buffy's** (#106): its `Tools/family/manifest.json` records which shared
+behaviours Wildly has adopted, the exceptions (`n/a`, `excluded`) and the in-game checks. Buffy's
+Family drift report compares `family.pin` with it. A merged adoption or an exception is recorded
+there by a Buffy PR, never in this repository. The procedure is in Buffy's `docs/FAMILY.md`, "The
+family manifest".
 
 The adapter, `WildlyFamily.lua`, gives the recipe a host: `Get` reads `WildlyDB` live (nil before
 it exists, and the recipe applies its own fallbacks), `IsBuffEnabled` is `Wildly_IsBuffEnabled`,
