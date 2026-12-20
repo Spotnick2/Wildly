@@ -71,7 +71,7 @@ H.eq(shared, 8, "Wildly's eight settings")
 WoW.reset()
 WildlyDB = nil
 Wildly_EnsureDefaults()
-for _, key in ipairs({ "growDirection", "autoBuyGift", "giftTarget", "showReagents", "frameScale" }) do
+for _, key in ipairs({ "growDirection", "showReagents", "frameScale" }) do
     H.check(DRUID.defaults[key] ~= nil, "the recipe has Buffy's " .. key)
     H.eq(WildlyDB[key], nil, "which Wildly does not seed: " .. key)
 end
@@ -95,8 +95,9 @@ end
 --   * an existing WildlyDB reads exactly as it did, and
 --   * the code writes back exactly what the old code wrote, so reverting #75
 --     (the rollback) reads the same data it would have written itself.
--- The settings #93 added are left out of the text (family_parity.lua, ADDED):
--- 5ab01d3 had none of them, and test_casting.lua checks them.
+-- The settings #93 and #50 added are left out of the text (family_parity.lua,
+-- ADDED): 5ab01d3 had none of them, and test_casting.lua and test_restock.lua
+-- check them.
 -- A re-export that changes what a Wildly player sees fails here. Check the
 -- difference, and only then record the new text, saying why in the PR.
 ------------------------------------------------------------
@@ -143,9 +144,15 @@ local cases = {
     { name = "another recipe interface", ns = { family = { API = 2, recipes = { DRUID = function() return {} end } } } },
     { name = "Family.lua without Druid.lua", ns = { family = { API = 1, recipes = {} } } },
     { name = "no Settings.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
-        ClassSheet = function() end } } },
+        ClassSheet = function() end, PlanRestock = function() end, AuraAction = function() end } } },
     { name = "no ClassSheet.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
-        Settings = function() return {} end } } },
+        Settings = function() return {} end, PlanRestock = function() end, AuraAction = function() end } } },
+    { name = "Family.lua without the restock planner", ns = { family = { API = 1,
+        recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
+        ClassSheet = function() end, AuraAction = function() end } } },
+    { name = "Family.lua without the aura rule", ns = { family = { API = 1,
+        recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
+        ClassSheet = function() end, PlanRestock = function() end } } },
 }
 local realCreateFrame = CreateFrame
 for _, case in ipairs(cases) do

@@ -8,6 +8,9 @@
 - **Skip unnecessary group recasts**: the left click casts Gift only when someone is missing the
   buff or has under 10 minutes of it left. Off by default. It covers only the row's own left click: a
   left click on a member in the popover can still spend a reagent.
+- **Vendor restocking**: when you open a vendor that sells it, Wildly can buy the reagent for the
+  Gift of the Wild rank you know, up to a target you set (80 to start with). Off by default. While
+  Buffy is loaded, Wildly buys nothing, even if restocking is off in Buffy.
 
 ### Changed
 - In a group, left-click on the Mark of the Wild row casts Gift of the Wild even when everyone has
@@ -17,7 +20,7 @@
   settings are kept.
 - In combat, a member last seen without the buff shows `?` once you have cast it on them, instead of
   staying marked as missing until the fight ends.
-- Uses LibGroupBuffs-1.0 r48 (was r42). LibGlass is still r13.
+- Uses LibGroupBuffs-1.0 r49 (was r42). LibGlass is still r13.
 
 ## v1.2.0 - 2026-12-10
 

@@ -37,10 +37,11 @@ local function serialize(v, indent)
     return tostring(v)
 end
 
--- Settings newer than the record (#93). Every login seeds them, so they are
+-- Settings newer than the record (#93, #50). Every login seeds them, so they are
 -- left out of what the session says it reported and saved; anything else new
 -- still shows as a difference.
-local ADDED = { buffDuration = true, groupMode = true, groupMinCount = true }
+local ADDED = { buffDuration = true, groupMode = true, groupMinCount = true,
+    autoBuyGift = true, giftTarget = true }
 
 local function withoutAdded(db)
     local out = {}

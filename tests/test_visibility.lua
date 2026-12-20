@@ -360,4 +360,46 @@ SlashCmdList["WILDLY"]("")
 settle()
 H.check(shown(), "and back open")
 
+------------------------------------------------------------
+-- An aura change refreshes a shown window and leaves a hidden one alone
+-- (Buffy's F.AuraAction, #104). The engine hears about it either way: it also
+-- clears remembered cast refusals.
+------------------------------------------------------------
+
+H.eq(T.druid.reopenForAura, nil,
+    "the Druid recipe never reopens for an aura; if it does, Wildly needs the combat latch and the reopen")
+
+local refreshes, heard = 0, 0
+local realRefresh, realRelevant = T.ui.ScheduleRefresh, T.engine.AuraEventIsRelevant
+T.ui.ScheduleRefresh = function(...) refreshes = refreshes + 1 return realRefresh(...) end
+T.engine.AuraEventIsRelevant = function(...) heard = heard + 1 return realRelevant(...) end
+local function aura(unit)
+    refreshes, heard = 0, 0
+    WoW.dispatch("UNIT_AURA", unit, { isFullUpdate = true })
+    return refreshes
+end
+
+for _, combat in ipairs({ false, true }) do
+    local when = combat and " in combat" or ""
+    setup(2)
+    WoW.dispatch("PLAYER_LOGIN")
+    settle()
+    H.check(shown(), "open")
+    WoW.inCombat = combat
+    H.eq(aura("party1"), 1, "shown" .. when .. ": a member's aura refreshes")
+    H.eq(aura("nameplate1"), 0, "shown" .. when .. ": a stranger's doesn't")
+    settle()
+    WoW.inCombat = false
+    T.CloseUI(true)
+    settle()
+    WoW.inCombat = combat
+    H.eq(aura("party1"), 0, "hidden" .. when .. ": no refresh")
+    H.eq(heard, 1, "hidden" .. when .. ": but the engine heard it")
+    WoW.inCombat = false
+    WoW.dispatch("PLAYER_REGEN_ENABLED")
+    settle()
+    H.check(not shown(), "hidden" .. when .. ": and it stays closed")
+end
+T.ui.ScheduleRefresh, T.engine.AuraEventIsRelevant = realRefresh, realRelevant
+
 H.done("test_visibility")

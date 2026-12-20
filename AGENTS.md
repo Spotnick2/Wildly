@@ -189,12 +189,28 @@ it exists, and the recipe applies its own fallbacks), `IsBuffEnabled` is `Wildly
 and `API` is `Wildly.API`. For the options page it adds `SetConfig` (the whole write: the saved value,
 then what the window needs for that key, `ns.ApplySetting`), `Stores` (Wildly's written-out list of
 the keys it saves, `STORED`: a key not in it gets no control), and the page's title, scope and icon.
-A new setting goes into `STORED` and into `DEFAULTS` or `CASTING`; `tests/test_options.lua` holds
+A new setting goes into `STORED` and into `DEFAULTS`, `CASTING` or `RESTOCK`; `tests/test_options.lua` holds
 them together. It refuses a recipe interface (`ns.family.API`) other than the one it
-was written for, or a missing settings file, says so once in chat, and `WildlyConfig.lua` and `Wildly.lua` then stop at their
-first line, as they do for a missing library. The recipe has more defaults than Wildly (Buffy's
-`growDirection`, `autoBuyGift`, `giftTarget`, `showReagents`, `frameScale`). `WildlyDB` stores
+was written for, or a missing settings file, restock planner or aura rule, says so once in chat, and
+`WildlyConfig.lua` and `Wildly.lua` then stop at their first line, as they do for a missing library.
+`ns.auraAction` is Buffy's `F.AuraAction` for this host (#104): on `UNIT_AURA`, `Wildly.lua` asks the
+engine first, then refreshes only on `"refresh"`. The Druid recipe has no aura reopen, so `"latch"`
+and `"reopen"` can't come back; one that gains it needs both handled (Buffy's `docs/FAMILY.md`, "Host
+events"). The recipe has more defaults than Wildly (Buffy's
+`growDirection`, `showReagents`, `frameScale`). `WildlyDB` stores
 none of them, and `DEFAULTS` stays Wildly's own list.
+
+**Vendor restocking (#50)** is split as Buffy's `docs/FAMILY.md` says. The recipe's `C.restock` names
+the reagent for the Gift rank known and the two settings' keys, `F.PlanRestock` decides how many and in
+which calls, and LibGroupBuffs r49 reads the facts (unknown gold or bag room is nil, and buys
+nothing). It buys only for a confirmed rank: the spellbook's text gives a number, and the highest
+Gift rank known by spell ID is the same. The footer keeps the library's answer, since it spends
+nothing. `Wildly.lua` ("A vendor visit") asks on `MERCHANT_SHOW`, makes the calls, and keeps one
+record per item until it has arrived or 10 s have passed: that record is what stops a second visit
+buying twice. It is a copy of Buffy's buyer, so a fix to either goes to both. **While Buffy is
+loaded, Wildly buys nothing, even with Buffy's restocking off** (owner, Buffy#130):
+`Wildly.BuffyLoaded()`, asked at the vendor because either addon can load first. Only an exact
+`false` from the client buys; an error, nil or anything else counts as loaded.
 
 Load order from `Wildly.toc`:
 
@@ -369,7 +385,7 @@ smoke check on 70959 (2026-11-18, #57) saw the Mark row cast, solo and out of co
 groups, the Thorns modes in game and persistence across a full exit were checked in neither. The last full re-measure (`/pprobe` in a fight, the full-exit
 SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
 working but keep the addon survivable if a later patch breaks it again: the library's
-`svLoadCheck` marker is what catches a regression. The shared stub at r48 still models 70338, so
+`svLoadCheck` marker is what catches a regression. The shared stub at r49 still models 70338, so
 `CLIENT` in `tests/test_config_seam.lua` stays 70338 until the pin moves to a library release
 that models a newer client.
 
@@ -545,6 +561,10 @@ game only if that fails too (#101).
 - Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: the right reagent for the known Gift rank, and its count.
+- Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is
+  said once ("Restock: N more ... in your bags."), and the gold spent is the listed price of what was
+  asked (auto-repair off, or it spends too); a second visit buys nothing; with Buffy loaded, Wildly
+  buys nothing.
 - Options panel: every control.
 
 ## Workflow

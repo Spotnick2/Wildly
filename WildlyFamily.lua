@@ -27,12 +27,14 @@ if not Wildly.API then return end
 -- raises its F.API only when that interface breaks, so a mismatch means a
 -- Family/ file is missing or from another revision: a packaging fault, said
 -- once in chat, and Wildly does not start rather than run half a recipe. The
--- two settings files don't change F.API, so each is checked by name.
+-- two settings files, the restock planner and the aura rule don't change F.API,
+-- so each is checked by name.
 local FAMILY_API = 1
 local F = ns.family
 if not F or F.API ~= FAMILY_API or type(F.recipes) ~= "table"
     or type(F.recipes.DRUID) ~= "function"
     or type(F.Settings) ~= "function" or type(F.ClassSheet) ~= "function"
+    or type(F.PlanRestock) ~= "function" or type(F.AuraAction) ~= "function"
 then
     if DEFAULT_CHAT_FRAME then
         DEFAULT_CHAT_FRAME:AddMessage("|cffff7c0a[Wildly]|r |cffff6666cannot start:|r its Druid "
@@ -73,3 +75,12 @@ local host = {
 ns.familyHost = host
 
 ns.druid = F.recipes.DRUID(host)
+
+-- What a relevant aura change means for the window (#104): "refresh" while it's
+-- shown, else nil. The shared rule can also answer "latch" and "reopen", only
+-- for a recipe with C.reopenForAura. The Druid's has no detect mode, so Wildly
+-- handles neither, and the host gives no WantsOpen or ReadAura;
+-- tests/test_visibility.lua fails if a re-export changes that.
+function ns.auraAction(unit, visible, inCombat)
+    return F.AuraAction(host, ns.druid, unit, visible, inCombat)
+end

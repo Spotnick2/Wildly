@@ -49,6 +49,10 @@ uses it.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
 * **Reagent tracking.** The Wild Berries or Wild Thornroot count, for the Gift of the Wild rank you
   know.
+* **Vendor restocking** (off by default). When you open a vendor that sells it, Wildly buys that
+  reagent up to a target you set, as your gold, your bag space and the vendor's stock allow. It
+  buys nothing while Mark of the Wild isn't tracked, or while Buffy is loaded, even if restocking is
+  off in Buffy.
 * **Window controls.** Minimize without closing, lock its position, adjust opacity and choose
   which side the member popover opens on.
 
