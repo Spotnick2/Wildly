@@ -203,7 +203,9 @@ none of them, and `DEFAULTS` stays Wildly's own list.
 **Vendor restocking (#50)** is split as Buffy's `docs/FAMILY.md` says. The recipe's `C.restock` names
 the reagent for the Gift rank known and the two settings' keys, `F.PlanRestock` decides how many and in
 which calls, and LibGroupBuffs r49 reads the facts (unknown gold or bag room is nil, and buys
-nothing). `Wildly.lua` ("A vendor visit") asks on `MERCHANT_SHOW`, makes the calls, and keeps one
+nothing). It buys only for a confirmed rank: the spellbook's text gives a number, and the highest
+Gift rank known by spell ID is the same. The footer keeps the library's answer, since it spends
+nothing. `Wildly.lua` ("A vendor visit") asks on `MERCHANT_SHOW`, makes the calls, and keeps one
 record per item until it has arrived or 10 s have passed: that record is what stops a second visit
 buying twice. It is a copy of Buffy's buyer, so a fix to either goes to both. **While Buffy is
 loaded, Wildly buys nothing, even with Buffy's restocking off** (owner, Buffy#130):

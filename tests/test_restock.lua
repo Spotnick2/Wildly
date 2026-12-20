@@ -17,6 +17,11 @@ local T, TC, API = H.loadAddon()
 
 local BERRIES, THORNROOT = 17021, 17026
 
+-- Gift of the Wild's two ranks, each its own spell. A druid with rank 2 still
+-- knows rank 1 (measured, Buffy's Family/Druid.lua).
+local GIFT_1, GIFT_2 = H.SPELL.MARK_GROUP, 21850
+local RANK_2 = { { GIFT_1, "Rank 1" }, { GIFT_2, "Rank 2" } }
+
 -- What was bought, in all calls, and each call's size.
 local function Total()
     local n = 0
@@ -39,14 +44,19 @@ end
 local function visit() WoW.dispatch("MERCHANT_SHOW") end
 local function bags() WoW.dispatch("BAG_UPDATE_DELAYED") end
 
--- A druid who knows Gift at `rank` (false: not learned), has 20 berries, plenty
--- of gold, and a vendor selling berries. Restocking is on unless `off`.
+-- A druid who knows Gift at `rank` (the rank 1 spell's text, a list of { spell,
+-- text } in spellbook order, or false: not learned), has 20 berries, plenty of
+-- gold, and a vendor selling berries. Restocking is on unless `off`.
 local function druid(rank, off, class)
     WoW.flushTimers()        -- settle what the last case left pending
     WoW.reset()
     WildlyDB, WildlySVCheck = nil, nil
-    H.TeachSpells(rank == false and { "MARK_SINGLE", "THORNS" } or { "MARK_SINGLE", "MARK_GROUP", "THORNS" },
-        { MARK_GROUP = rank or "Rank 1" })
+    H.TeachSpells({ "MARK_SINGLE", "THORNS" })
+    if rank ~= false then
+        for _, e in ipairs(type(rank) == "table" and rank or { { GIFT_1, rank or "Rank 1" } }) do
+            WoW.Know(e[1], H.NAME.MARK_GROUP, e[2])
+        end
+    end
     WoW.SetUnit("player", { name = "Karuzo Elegia", guid = "P0", class = class or "DRUID" })
     WoW.dispatch("PLAYER_LOGIN")
     WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
@@ -96,7 +106,7 @@ bags()
 H.check(Said("Restock: 60 more Wild Berries in your bags."), "and says so once they arrive")
 visit()
 H.eq(Total(), 60, "at the target, another visit buys nothing")
-druid("Rank 2")
+druid(RANK_2)
 visit()
 H.eq(Total(), 0, "rank 2 buys no Berries")
 shop(THORNROOT, 100, 7)
@@ -105,12 +115,22 @@ H.eq(Calls(), "7", "but Wild Thornroot, within the vendor's stock")
 WoW.itemCounts[THORNROOT] = 7
 bags()
 H.check(Said("Restock: 7 more Wild Thornroot in your bags."), "by its name")
-for _, rank in ipairs({ "Rank 3", "Unknown rank" }) do
-    druid(rank)
+-- An unconfirmed rank buys neither reagent: the text has to give a rank, and the
+-- highest rank known by spell ID has to be the same (Codex on #103 and Buffy#146).
+for _, case in ipairs({
+    { "Rank 3", "a rank without a reagent" },
+    { "Unknown rank", "a text without a number" },
+    { "", "an empty text" },
+    { { { GIFT_1, "" }, { GIFT_2, "" } }, "both texts empty" },
+    { { { GIFT_1, "Rank 1" }, { GIFT_2, "" } }, "Rank 1, then an empty rank 2" },
+    { { { GIFT_2, "" }, { GIFT_1, "Rank 1" } }, "an empty rank 2, then Rank 1" },
+    { "Rank 2", "the text says 2, only rank 1 known" },
+}) do
+    druid(case[1])
     visit()
     shop(THORNROOT)
     visit()
-    H.eq(#WoW.purchases, 0, rank .. ": no guess")
+    H.eq(#WoW.purchases, 0, case[2] .. ": no guess")
 end
 druid(false)
 visit()
