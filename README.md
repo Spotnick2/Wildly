@@ -39,6 +39,9 @@ uses it.
   when a set number of members need it, or never use it. **Skip unnecessary group recasts** makes
   it cast Gift only when someone is missing the buff or has under 10 minutes of it left. It covers
   only the row's own left click: a left click on a member in the popover can still spend a reagent.
+* **If you know Gift of the Wild but not Mark of the Wild,** any click that casts on that row or in its
+  popover uses Gift, for a reagent: left or right, solo too, and whatever you choose for the left
+  click.
 * **Works before you have Gift of the Wild.** While you only know Mark of the Wild, both clicks
   on its row cast Mark of the Wild. Nothing is wired to a spell you do not have.
 * **Thorns where it belongs.** Choose who the Thorns row covers: the group's tanks (or you, if it
@@ -139,12 +142,13 @@ and minimize/restore requests made during combat take effect after combat ends.
 If the game refuses Mark of the Wild or Thorns with "A more powerful spell is already active" out
 of combat, because something stronger is already on that member, and the refused cast was the rank
 the row casts (your highest; a macro's lower rank doesn't count), the row's clicks that cast the
-single buff skip them for up to 30 seconds. For Mark, that's the right click, and the left click
-whenever it casts Mark: before you learn Gift of the Wild, solo, below the minimum you set, or with
-single buffs only. A left click that casts Gift doesn't skip anyone. Entering combat, or a buff being removed or updated on them, can end it sooner. Wildly
-can't tell in advance whose buff is stronger, so the first cast on that member still fails, and
-when everyone left has been refused the click casts nothing. It applies to players only: a refusal
-on a pet isn't remembered. You can still pick them yourself from the popover.
+single buff skip them for up to 30 seconds. Once you know Mark, that's the right click, and the left
+click whenever it casts Mark: before you learn Gift of the Wild, solo, below the minimum you set, or
+with single buffs only. A click that casts Gift doesn't skip anyone. Entering combat, or a buff being
+removed or updated on them, can end it sooner. Wildly can't tell in advance whose buff is stronger,
+so the first cast on that member still fails, and when everyone left has been refused the click casts
+nothing. It applies to players only: a refusal on a pet isn't remembered. You can still pick them
+yourself from the popover.
 
 ---
 

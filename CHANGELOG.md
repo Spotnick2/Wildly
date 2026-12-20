@@ -7,7 +7,9 @@ restocking haven't been checked in game yet.
 
 ### Added
 - **When the left click spends a reagent** is now yours to choose, on the options page: prefer Gift
-  of the Wild, use it only when a set number of members need it, or cast single buffs only.
+  of the Wild, use it only when a set number of members need it, or cast single buffs only. If you
+  know Gift but not Mark of the Wild, any click that casts on that row uses Gift, for a reagent,
+  whatever you choose.
 - **Skip unnecessary group recasts**: the left click casts Gift only when someone is missing the
   buff or has under 10 minutes of it left. Off by default. It covers only the row's own left click: a
   left click on a member in the popover can still spend a reagent.
@@ -18,8 +20,8 @@ restocking haven't been checked in game yet.
 
 ### Changed
 - In a group, left-click on the Mark of the Wild row casts Gift of the Wild even when everyone has
-  it, as PallyPower does, for a reagent each time. Solo, it casts Mark of the Wild, which lasts as
-  long and costs no reagent.
+  it, as PallyPower does, for a reagent each time. Solo, it casts Mark of the Wild if you know it,
+  which lasts as long and costs no reagent.
 - Whenever the left click casts Mark of the Wild, it now skips a member the game just refused it on
   ("A more powerful spell is already active"), as the right click does.
 - The options page has a new layout: the one Buffy shows for a druid, with Wildly's own settings
