@@ -39,6 +39,9 @@ uses it.
   when a set number of members need it, or never use it. **Skip unnecessary group recasts** makes
   it cast Gift only when someone is missing the buff or has under 10 minutes of it left. It covers
   only the row's own left click: a left click on a member in the popover can still spend a reagent.
+* **If you know Gift of the Wild but not Mark of the Wild,** any click that casts on that row or in its
+  popover uses Gift, for a reagent: left or right, solo too, and whatever you choose for the left
+  click.
 * **Works before you have Gift of the Wild.** While you only know Mark of the Wild, both clicks
   on its row cast Mark of the Wild. Nothing is wired to a spell you do not have.
 * **Thorns where it belongs.** Choose who the Thorns row covers: the group's tanks (or you, if it
@@ -64,9 +67,11 @@ Use the header **-** to minimize to the title bar and **+** to restore. Requests
 combat wait until combat ends. Minimized state lasts for this session; `/reload`
 or logging in expands the window again. **X** closes the window.
 
-In the popover, **? beside the class icon** means spell range is unknown.
+In the popover, **? beside the class icon** means spell range is unknown. When the left click casts
+Gift of the Wild, that includes anyone beyond Mark of the Wild's range: the game gives no range for
+Gift, which may still reach them.
 **? instead of a timer** means the buff can't be read right now, and either Wildly has never read it,
-or it last saw the buff missing and you have cast it since.
+or it was missing or ran out and you have cast it since.
 
 ```
 /wildly          toggle the window
@@ -82,8 +87,10 @@ The window opens on its own when you join a group. Wildly does nothing on other 
 Settings and window position persist between sessions.
 
 **Row colours:** green = everyone has it · yellow = some missing, or some can't be read right now ·
-red = nobody has it · grey `?` = no member's buff can be read right now (the client hides aura data during combat, so
-Wildly keeps counting down from the last reading instead of guessing).
+red = nobody has it · grey `?` = no member's buff can be read right now. The client hides aura data
+during combat, so Wildly keeps counting down from its last reading. It shows `?` when it has none, or
+when the buff was missing or ran out and you have cast it since. A muted count or **MISS** also comes
+from that last reading.
 
 ---
 
@@ -119,22 +126,29 @@ durations from live auras and keeps them until the game's Interface version chan
 client build. In the default Thorns
 mode, if no group member has a tank role or raid main-tank assignment, Wildly tracks Thorns on you.
 
+Vendor restocking, the choices for what the left click casts and the new options page have passed
+offline tests, but haven't been checked in game yet. Restocking spends your gold, so it's off until
+you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
+
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
 English client has no font for it.
 
-Forever can hide aura data during combat. Wildly uses its last observation and shows `?` if no
-reliable reading is available. Window movement, closing and minimize/restore requests made during
-combat take effect after combat ends.
+Forever can hide aura data during combat. Wildly then uses its last observation. It shows `?` for a
+member it has never read, and for one whose buff was missing or ran out and you have cast it since: it
+can't tell whether the cast reached them until their buffs can be read again. Window movement, closing
+and minimize/restore requests made during combat take effect after combat ends.
 
 If the game refuses Mark of the Wild or Thorns with "A more powerful spell is already active" out
 of combat, because something stronger is already on that member, and the refused cast was the rank
-the row casts (your highest; a macro's lower rank doesn't count), the row's single-target click
-skips them for up to 30 seconds: for Mark, both clicks until you learn Gift of the Wild, then the
-right click. Entering combat, or a buff being removed or updated on them, can end it sooner. Wildly
-can't tell in advance whose buff is stronger, so the first cast on that member still fails, and
-when everyone left has been refused the click casts nothing. It applies to players only: a refusal
-on a pet isn't remembered. You can still pick them yourself from the popover.
+the row casts (your highest; a macro's lower rank doesn't count), the row's clicks that cast the
+single buff skip them for up to 30 seconds. Once you know Mark, that's the right click, and the left
+click whenever it casts Mark: before you learn Gift of the Wild, solo, below the minimum you set, or
+with single buffs only. A click that casts Gift doesn't skip anyone. Entering combat, or a buff being
+removed or updated on them, can end it sooner. Wildly can't tell in advance whose buff is stronger,
+so the first cast on that member still fails, and when everyone left has been refused the click casts
+nothing. It applies to players only: a refusal on a pet isn't remembered. You can still pick them
+yourself from the popover.
 
 ---
 

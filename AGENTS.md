@@ -348,7 +348,8 @@ Two traps the TBC code fell into, which the filter must not repeat:
   only the first name for anyone but the player. The main-tank role comes from
   `GetRaidRosterInfo(i)` and belongs to the unit `"raid"..i` — match by index.
 
-Not yet measured, and needed before this ships:
+Not measured yet. Wildly has shipped with these since v1.0.0, so they don't hold up a release.
+Restocking, which came later, buys nothing on a Gift rank it can't confirm:
 
 - Whether the spec-icon spells resolve (Moonkin Form 24858, Swiftmend 18562, Leader of the Pack
   17007), and whether the spellbook's rank subtext for Gift of the Wild reads `Rank 1` / `Rank 2`,
@@ -634,7 +635,7 @@ time (the job's `concurrency` group). The release's title is the packaged TOC's 
 1. **Every tag needs a `CHANGELOG.md` entry, committed before the tag is pushed**, written for
    players.
    A release tag (`vX.Y.Z`, not an alpha or beta) also updates **both READMEs** in its prep PR:
-   `README.md` and the untracked `README.curseforge.md` describe what this release does, and
+   `README.md` and `README.curseforge.md` describe what this release does, and
    nothing it no longer does. Say in the PR whether `README.curseforge.md` changed: the owner pastes
    it into CurseForge and Wago after the release (RELEASING.md §3, §4; #53).
 2. The release type comes from the **tag name**: `alpha` → Alpha, `beta` → Beta, else Release.
