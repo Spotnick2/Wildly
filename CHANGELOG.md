@@ -20,6 +20,8 @@
   settings are kept.
 - In combat, a member last seen without the buff shows `?` once you have cast it on them, instead of
   staying marked as missing until the fight ends.
+- On other classes, Wildly no longer listens to the game's events after login. It already did nothing
+  with them.
 - Uses LibGroupBuffs-1.0 r49 (was r42). LibGlass is still r13.
 
 ## v1.2.0 - 2026-12-10

@@ -256,6 +256,12 @@ lives with the file that owns it, in `Wildly.reportFilters` (`settingsLoaded`, i
 `WildlyConfig.lua`); a filter returns the text to print, or nil to stay quiet. There is no
 `newBuild` filter: LibGroupBuffs r40 never sends that kind, and Wildly says nothing about the build.
 
+**The class gate (#108):** `PLAYER_LOGIN` is the only event registered at file load, on `WildlyEvents`
+and `WildlyConfigEvents`. A druid's login registers the rest (`RegisterGameplayEvents`, the refusal
+frame's included, and `PLAYER_ENTERING_WORLD` for the settings), so another class is never called
+for an aura, a cast or a bag change. Never register one at file scope. `tests/test_class_gate.lua`
+names every event: a new one goes in its list.
+
 `Wildly.lua` exposes, for the config: `Wildly_ScheduleRefresh`, `Wildly_ForceRebuild` (does
 nothing in combat; the library rebuilds a visible window at combat end), `Wildly_OnSoloToggle`,
 It no longer decides **when** the window opens. That is `lib.Visibility` (LibGroupBuffs r24):
@@ -567,6 +573,7 @@ game only if that fails too (#101).
 - Thorns: each mode, solo, party and raid; in a raid, "self" finds you as `raidN`; a main tank with
   a surname is found. Record what `UnitGroupRolesAssigned` and `GetRaidRosterInfo` actually return.
 - Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`.
+- On another class: no window, no chat line, no options page, and `/wildly` answers in one line.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: the right reagent for the known Gift rank, and its count.
 - Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is

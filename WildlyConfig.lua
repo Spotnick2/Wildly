@@ -549,10 +549,13 @@ local function IsDruid()
 end
 
 local cfgFrame = CreateFrame("Frame", "WildlyConfigEvents")
-Wildly.RegisterEvents(cfgFrame, "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD")
+Wildly.RegisterEvents(cfgFrame, "PLAYER_LOGIN")
 cfgFrame:SetScript("OnEvent", function(self, event, isInitialLogin, isReloadingUi)
     if not IsDruid() then return end
     if event == "PLAYER_LOGIN" then
+        -- Registered only now, so another class never gets it (#108). The
+        -- login's own PLAYER_ENTERING_WORLD comes after PLAYER_LOGIN.
+        Wildly.RegisterEvents(self, "PLAYER_ENTERING_WORLD")
         Wildly_EnsureDefaults()
         RegisterPanel()
     elseif event == "PLAYER_ENTERING_WORLD" then
