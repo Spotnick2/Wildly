@@ -3,7 +3,13 @@
 ## Unreleased
 
 ### Changed
-- Uses LibGroupBuffs-1.0 r50 (was r49). Nothing changes in game.
+- **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
+  shows a grey time estimated from your cast, until the first real reading replaces it. A dispel can
+  end it sooner. In Lower Blackrock Spire, Mor Grayhoof keeps buffs hidden between fights too, until
+  the group leaves.
+- While buffs are hidden, a click that tops up one member no longer aims again at someone you've just
+  rebuffed, and a member Wildly sees die counts as missing the buff.
+- Uses LibGroupBuffs-1.0 r51 (was r49).
 
 ## v1.3.0 - 2026-12-20
 

@@ -36,9 +36,10 @@ Wildly = Wildly or {}
 -- single form's range: the client gives none for a group form (#93). r49 gives
 -- what restocking reads: gold that says when it's hidden, the bag room in parts
 -- and the vendor's limit per purchase (#50). r50 keeps the live window in place
--- during a test preview, which Wildly doesn't have (#112). Keep this
+-- during a test preview, which Wildly doesn't have (#112). r51 shows a time
+-- estimated from the player's own cast while auras can't be read (#114). Keep this
 -- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 50
+local NEEDS_MINOR = 51
 
 -- Wildly's own record of the events this client rejected, for
 -- `/dump Wildly.eventFailures`. The library also keeps it, as

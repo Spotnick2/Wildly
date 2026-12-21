@@ -70,8 +70,9 @@ or logging in expands the window again. **X** closes the window.
 In the popover, **? beside the class icon** means spell range is unknown. When the left click casts
 Gift of the Wild, that includes anyone beyond Mark of the Wild's range: the game gives no range for
 Gift, which may still reach them.
-**? instead of a timer** means the buff can't be read right now, and either Wildly has never read it,
-or it was missing or ran out and you have cast it since.
+**? instead of a timer** means the buff can't be read right now, and Wildly has nothing to count from:
+it has never read it on that member, and you haven't cast it on them since. A **grey timer** is
+estimated from your own cast.
 
 ```
 /wildly          toggle the window
@@ -87,10 +88,11 @@ The window opens on its own when you join a group. Wildly does nothing on other 
 Settings and window position persist between sessions.
 
 **Row colours:** green = everyone has it · yellow = some missing, or some can't be read right now ·
-red = nobody has it · grey `?` = no member's buff can be read right now. The client hides aura data
-during combat, so Wildly keeps counting down from its last reading. It shows `?` when it has none, or
-when the buff was missing or ran out and you have cast it since. A muted count or **MISS** also comes
-from that last reading.
+red = nobody has it · grey = no member's buff can be read right now, or nobody is known to be missing
+it and some of the times are only estimated. The client hides aura data during combat, so Wildly keeps
+counting down from its last reading, or from your own cast since: that time is grey. A grey row with
+nothing to count from shows `?`. A muted count or **MISS** comes from the last reading, or from a time
+that has run out since.
 
 ---
 
@@ -134,10 +136,15 @@ The window's text uses a font for your client's language, so names on a Korean o
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
 English client has no font for it.
 
-Forever can hide aura data during combat. Wildly then uses its last observation. It shows `?` for a
-member it has never read, and for one whose buff was missing or ran out and you have cast it since: it
-can't tell whether the cast reached them until their buffs can be read again. Window movement, closing
-and minimize/restore requests made during combat take effect after combat ends.
+Forever can hide aura data during combat. Wildly then counts down from its last observation. After you
+cast the buff on someone while it can't be read, their timer turns **grey**: it's estimated from your
+cast, and the first real reading replaces it. It can be wrong, since a dispel can end the buff sooner,
+or the cast may not have reached them. A remembered timer that would outlast your cast keeps counting
+down instead. Some bosses keep buffs hidden out of combat too, until the group leaves the dungeon (Mor
+Grayhoof in Lower Blackrock Spire), and there the grey timers are all Wildly has.
+
+Window movement, closing and minimize/restore requests made during combat take effect after combat
+ends.
 
 If the game refuses Mark of the Wild or Thorns with "A more powerful spell is already active" out
 of combat, because something stronger is already on that member, and the refused cast was the rank

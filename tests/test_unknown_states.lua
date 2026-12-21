@@ -84,5 +84,56 @@ WoW.dispatch("PLAYER_LOGIN")
 SlashCmdList.WILDLY("help")
 local help = table.concat(WoW.messages, " ")
 H.check(help:find("? beside the class icon = spell range unknown", 1, true), "help distinguishes range")
-H.check(help:find("? instead of a timer = can't be read now", 1, true), "help distinguishes aura state")
+H.check(help:find("? instead of a timer = can't be read now, with nothing to count from", 1, true),
+    "help distinguishes aura state")
+H.check(help:find("Grey timer = estimated from your own cast", 1, true), "help explains the grey timer")
+H.eq(help:find("you cast it since", 1, true), nil, "and no longer says a cast leaves a ?")
+
+-- The player's own cast while auras can't be read: a grey estimate (r51, #114),
+-- through the events Wildly forwards.
+do
+    WoW.reset()
+    WildlyDB = nil
+    H.TeachSpells({ "MARK_SINGLE" })
+    WoW.SetUnit("player", { name = "Druid", guid = "P0", class = "DRUID" })
+    WoW.SetUnit("party1", { name = "Friend", guid = "P1", class = "WARRIOR" })
+    WoW.SetUnit("party2", { name = "Other", guid = "P2", class = "PRIEST" })
+    WoW.groupMembers = 3
+    WoW.now = 1000
+    WoW.SetAura("player", H.NAME.MARK_SINGLE, 3600, 3000, H.SPELL.MARK_SINGLE)
+    WoW.dispatch("PLAYER_LOGIN")
+    T.UpdateUI()
+    local row
+    for _, r in ipairs(T.rows()) do
+        if r._active and r._def.id == "mark" then row = r end
+    end
+    T.UpdatePopover(row, row._members, row._def)
+    local function draw(unit)
+        for _, pr in ipairs(T.popRows()) do
+            if pr._active and pr._unit == unit then
+                T.ui:ApplyPopRowVisuals(pr)
+                return pr.timeTxt:GetText(), { pr.timeTxt:GetTextColor() }
+            end
+        end
+    end
+    local function grey(colour)
+        return colour[1] == colour[2] and colour[2] == colour[3]
+    end
+    H.eq((draw("party1")), "MISS", "read before the fight without the buff")
+    WoW.units.party2.guid = "P3"      -- someone never read
+    WoW.secret, WoW.auraReadsThrow = true, true
+    H.eq((draw("party1")), "MISS", "and still remembered so once auras are hidden")
+    WoW.dispatch("UNIT_SPELLCAST_SENT", "player", "Friend", "Cast-1", H.SPELL.MARK_SINGLE)
+    WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", H.SPELL.MARK_SINGLE)
+    WoW.now = 1060
+    local text, colour = draw("party1")
+    H.check(text:find("59", 1, true) ~= nil, "counted from the cast: " .. tostring(text))
+    H.check(grey(colour), "in grey")
+    H.eq((draw("party2")), "?", "a member never read and not cast on stays ?")
+    text, colour = draw("player")
+    H.check(text:find("^%d") ~= nil and not grey(colour), "a remembered timer keeps its own colour: " .. text)
+    -- The first live reading replaces it.
+    WoW.secret, WoW.auraReadsThrow = false, false
+    H.eq((draw("party1")), "MISS", "a live reading without the buff ends the estimate")
+end
 H.done("test_unknown_states")
