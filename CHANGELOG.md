@@ -1,5 +1,10 @@
 # Wildly Changelog
 
+## Unreleased
+
+### Changed
+- Uses LibGroupBuffs-1.0 r50 (was r49). Nothing changes in game.
+
 ## v1.3.0 - 2026-12-20
 
 This release has passed offline tests. The new left-click choices, the options page and vendor

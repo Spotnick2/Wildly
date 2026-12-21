@@ -35,9 +35,10 @@ Wildly = Wildly or {}
 -- unread rather than missing, and r48 counts who needs a group buff by the
 -- single form's range: the client gives none for a group form (#93). r49 gives
 -- what restocking reads: gold that says when it's hidden, the bag room in parts
--- and the vendor's limit per purchase (#50). Keep this
+-- and the vendor's limit per purchase (#50). r50 keeps the live window in place
+-- during a test preview, which Wildly doesn't have (#112). Keep this
 -- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 49
+local NEEDS_MINOR = 50
 
 -- Wildly's own record of the events this client rejected, for
 -- `/dump Wildly.eventFailures`. The library also keeps it, as
