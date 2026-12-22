@@ -482,6 +482,9 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         -- What combat deferred - a close, a drag, a rebuild, a show.
         ui:OnCombatEnd()
+        -- A reagent spent or looted in the fight moves the left click now, not
+        -- in the rebuild queued above: a second pull may come first (#116).
+        if ui:IsVisible() then ui:RefreshFooter() end
 
     elseif event == "BAG_UPDATE" then
         -- Here and now, not from a delayed callback: a fight that starts right

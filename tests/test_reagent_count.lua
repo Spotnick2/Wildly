@@ -70,6 +70,18 @@ for _, reagent in ipairs({ BERRIES, THORNROOT }) do
     H.eq(wired(), GIFT, label .. "spent in combat: the button keeps its spell")
     WoW.inCombat = false
     WoW.dispatch("PLAYER_REGEN_ENABLED")
+    -- No timer is flushed: a second pull at once keeps what the button holds now.
+    H.eq(wired(), MARK, label .. "the fight ends: Mark, in the same event")
+    WoW.inCombat = true
+    WoW.dispatch("PLAYER_REGEN_DISABLED")
+    WoW.flushTimers()
+    H.eq(wired(), MARK, label .. "and a pull right after keeps Mark")
+    bags(5)
+    H.eq(wired(), MARK, label .. "looted in combat: the button keeps its spell")
+    WoW.inCombat = false
+    WoW.dispatch("PLAYER_REGEN_ENABLED")
+    H.eq(wired(), GIFT, label .. "that fight ends: Gift, in the same event")
+    bags(0)
     WoW.flushTimers()
     H.eq(wired(), MARK, label .. "after the fight: Mark")
 
