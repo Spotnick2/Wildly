@@ -614,7 +614,7 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
         DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now, with nothing to count from")
-        DEFAULT_CHAT_FRAME:AddMessage("  Grey timer = estimated from your own cast while buffs can't be read;"
+        DEFAULT_CHAT_FRAME:AddMessage("  Grey timer = estimated from your own cast on a player while buffs can't be read;"
             .. " a dispel can end it sooner")
         local buying = GetSetting(RESTOCK.enabledKey) == true
         Say("Vendor restocking: " .. (buying and "on" or "off"))

@@ -4,12 +4,15 @@
 
 ### Changed
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
-  shows a grey time estimated from your cast, until the first real reading replaces it. A dispel can
-  end it sooner. In Lower Blackrock Spire, Mor Grayhoof keeps buffs hidden between fights too, until
-  the group leaves.
-- While buffs are hidden, a click that buffs one member no longer stays on someone you've just
-  buffed: it goes to members Wildly has never read first, then to whoever runs out soonest. A member
-  Wildly sees die counts as missing the buff.
+  on a player shows a grey time estimated from your cast, until the first real reading replaces it. A
+  dispel can end it sooner. Pets get no estimate: Thorns on a pet Wildly has never read stays on `?`.
+  In Lower Blackrock Spire, Mor Grayhoof keeps buffs hidden between fights too, until the group
+  leaves.
+- Out of combat with buffs still hidden, a row click that casts a single buff no longer stays on the
+  player you've just buffed. It picks someone in range with no timer before someone with only a grey
+  one, though a shorter timer Wildly has really read still goes first. In combat a row keeps the
+  target it had when the fight began, and a pet on `?` can still be picked again.
+- A member Wildly sees die while buffs are hidden counts as missing the buff.
 - Uses LibGroupBuffs-1.0 r52 (was r49).
 
 ## v1.3.0 - 2026-12-20

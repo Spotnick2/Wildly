@@ -183,4 +183,30 @@ do
     H.eq(aims("party1"), "player party2 party1 player", "after a cast on party1")
     H.eq(aims("party2"), "player party1 party2 player", "after a cast on party2")
 end
+
+-- A pet gets no estimate, since its name isn't unique: README and changelog say so.
+do
+    WoW.reset()
+    WildlyDB = nil
+    H.TeachSpells({ "THORNS" })
+    WoW.SetUnit("player", { name = "Druid", guid = "Pet-0", class = "DRUID" })
+    WoW.SetUnit("party1", { name = "Friend", guid = "Pet-1", class = "HUNTER" })
+    WoW.SetUnit("partypet1", { name = "Wolf", guid = "Pet-2", class = "WARRIOR", isPlayer = false })
+    WoW.groupMembers = 2
+    WoW.now = 1000
+    WoW.secret, WoW.auraReadsThrow = true, true
+    WoW.dispatch("PLAYER_LOGIN")
+    T.UpdateUI()
+    local thorns
+    for _, d in ipairs(T.DEFS) do if d.id == "thorns" then thorns = d end end
+    local function cast(name, guid)
+        WoW.dispatch("UNIT_SPELLCAST_SENT", "player", name, guid, H.SPELL.THORNS)
+        WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", guid, H.SPELL.THORNS)
+    end
+    cast("Friend", "Thorns-1")
+    cast("Wolf", "Thorns-2")
+    H.check((T.engine:BuffRem("party1", thorns)) > 0, "Thorns on a player starts an estimate")
+    local rem, _, state = T.engine:BuffRem("partypet1", thorns)
+    H.check(state == T.states.UNKNOWN and rem == 0, "Thorns on a pet leaves it on ?")
+end
 H.done("test_unknown_states")
