@@ -136,4 +136,51 @@ do
     WoW.secret, WoW.auraReadsThrow = false, false
     H.eq((draw("party1")), "MISS", "a live reading without the buff ends the estimate")
 end
+
+-- Nobody ever read and auras hidden: the row's single click goes to everyone
+-- still on ? before anyone just buffed (r52, LibGroupBuffs#163).
+do
+    local NAMES = { player = "Druid", party1 = "Friend", party2 = "Other" }
+    local run = 0
+    local function aims(first)
+        run = run + 1            -- new GUIDs: the engine remembers the last run's
+        local id = "Aim-" .. run .. "-"
+        WoW.reset()
+        WildlyDB = nil
+        H.TeachSpells({ "MARK_SINGLE" })
+        WoW.SetUnit("player", { name = "Druid", guid = id .. "P0", class = "DRUID" })
+        WoW.SetUnit("party1", { name = "Friend", guid = id .. "P1", class = "WARRIOR" })
+        WoW.SetUnit("party2", { name = "Other", guid = id .. "P2", class = "PRIEST" })
+        WoW.groupMembers = 3
+        WoW.now = 1000
+        WoW.range.player, WoW.range.party1, WoW.range.party2 = true, true, true
+        WoW.secret, WoW.auraReadsThrow = true, true
+        WoW.dispatch("PLAYER_LOGIN")
+        T.UpdateUI()
+        local row
+        for _, r in ipairs(T.rows()) do
+            if r._active and r._def.id == "mark" then row = r end
+        end
+        local n = 0
+        local function cast(unit)
+            n = n + 1
+            local guid = id .. n
+            WoW.dispatch("UNIT_SPELLCAST_SENT", "player", NAMES[unit], guid, H.SPELL.MARK_SINGLE)
+            WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", guid, H.SPELL.MARK_SINGLE)
+            WoW.now = WoW.now + 2
+            T.UpdateUI()
+        end
+        if first then cast(first) end
+        local seen = {}
+        for i = 1, 4 do
+            seen[i] = row:GetAttribute("unit1")
+            cast(seen[i])
+        end
+        return table.concat(seen, " ")
+    end
+    H.eq(aims(nil), "player party1 party2 player", "each member once, then the first to run out")
+    H.eq(aims("player"), "party1 party2 player party1", "after a cast on the player")
+    H.eq(aims("party1"), "player party2 party1 player", "after a cast on party1")
+    H.eq(aims("party2"), "player party1 party2 player", "after a cast on party2")
+end
 H.done("test_unknown_states")

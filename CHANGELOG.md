@@ -7,9 +7,10 @@
   shows a grey time estimated from your cast, until the first real reading replaces it. A dispel can
   end it sooner. In Lower Blackrock Spire, Mor Grayhoof keeps buffs hidden between fights too, until
   the group leaves.
-- While buffs are hidden, a click that tops up one member no longer aims again at someone you've just
-  rebuffed, and a member Wildly sees die counts as missing the buff.
-- Uses LibGroupBuffs-1.0 r51 (was r49).
+- While buffs are hidden, a click that buffs one member no longer stays on someone you've just
+  buffed: it goes to members Wildly has never read first, then to whoever runs out soonest. A member
+  Wildly sees die counts as missing the buff.
+- Uses LibGroupBuffs-1.0 r52 (was r49).
 
 ## v1.3.0 - 2026-12-20
 
