@@ -72,7 +72,8 @@ Gift of the Wild, that includes anyone beyond Mark of the Wild's range: the game
 Gift, which may still reach them.
 **? instead of a timer** means the buff can't be read right now, and Wildly has nothing to count from:
 it has never read it on that member, and you haven't cast it on them since. A **grey timer** is
-estimated from your own cast on a player. Pets get none, so a pet can stay on `?` after your Thorns.
+estimated from your own cast. A single buff cast on a pet gives it none, so a pet can stay on `?`
+after your Thorns.
 
 ```
 /wildly          toggle the window
@@ -137,14 +138,14 @@ show as text. A Korean or Chinese name on an English client still shows as boxes
 English client has no font for it.
 
 Forever can hide aura data during combat. Wildly then counts down from its last observation. After you
-cast the buff on a player while it can't be read, their timer turns **grey**: it's estimated from your
+cast the buff on someone while it can't be read, their timer turns **grey**: it's estimated from your
 cast, and the first real reading replaces it. It can be wrong, since a dispel can end the buff sooner,
 or the cast may not have reached them. A remembered timer that would outlast your cast keeps counting
 down instead. Some bosses keep buffs hidden out of combat too, until the group leaves the dungeon (Mor
 Grayhoof in Lower Blackrock Spire), and there the grey timers are all Wildly has.
 
-Pets get no grey timer: the game reports a cast's target by name, and a pet's name isn't unique. While
-buffs are hidden, Thorns on a pet Wildly has never read leaves it on `?`, and the Thorns row can keep
+A single buff cast on a pet gives it no grey timer: the game reports that cast's target by name, and a
+pet's name isn't unique. While buffs are hidden, Thorns on a pet Wildly has never read leaves it on `?`, and the Thorns row can keep
 aiming at that pet. Pick the next member in the popover instead.
 
 Window movement, closing and minimize/restore requests made during combat take effect after combat

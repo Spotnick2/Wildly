@@ -184,7 +184,8 @@ do
     H.eq(aims("party2"), "player party1 party2 player", "after a cast on party2")
 end
 
--- A pet gets no estimate, since its name isn't unique: README and changelog say so.
+-- A single cast on a pet gives no estimate, since its name isn't unique. A Gift
+-- does: it credits everyone the Mark row lists. README and changelog say so.
 do
     WoW.reset()
     WildlyDB = nil
@@ -208,5 +209,30 @@ do
     H.check((T.engine:BuffRem("party1", thorns)) > 0, "Thorns on a player starts an estimate")
     local rem, _, state = T.engine:BuffRem("partypet1", thorns)
     H.check(state == T.states.UNKNOWN and rem == 0, "Thorns on a pet leaves it on ?")
+
+    WoW.reset()
+    WildlyDB = nil
+    H.TeachSpells({ "MARK_SINGLE", "MARK_GROUP" })
+    WoW.SetUnit("player", { name = "Druid", guid = "Gift-0", class = "DRUID" })
+    WoW.SetUnit("party1", { name = "Friend", guid = "Gift-1", class = "MAGE" })
+    WoW.SetUnit("partypet1", { name = "Elemental", guid = "Gift-2", class = "WARRIOR", isPlayer = false })
+    WoW.groupMembers = 2
+    WoW.now = 1000
+    WoW.secret, WoW.auraReadsThrow = true, true
+    WoW.dispatch("PLAYER_LOGIN")
+    Wildly_SetConfig("trackPets", true)
+    T.UpdateUI()
+    local mark = T.DEFS[1]
+    local listed = false
+    for _, r in ipairs(T.rows()) do
+        if r._active and r._def.id == "mark" then
+            for _, m in ipairs(r._members) do listed = listed or m.unit == "partypet1" end
+        end
+    end
+    H.check(listed, "a mage's pet is tracked for Mark")
+    H.eq((T.engine:BuffRem("partypet1", mark)), 0, "never read, so no time before the Gift")
+    WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Gift-cast", H.SPELL.MARK_GROUP)
+    rem, _, state = T.engine:BuffRem("partypet1", mark)
+    H.check(state == T.states.UNKNOWN and rem > 0, "Gift starts an estimate on the pet too")
 end
 H.done("test_unknown_states")

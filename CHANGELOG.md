@@ -4,8 +4,9 @@
 
 ### Changed
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
-  on a player shows a grey time estimated from your cast, until the first real reading replaces it. A
-  dispel can end it sooner. Pets get no estimate: Thorns on a pet Wildly has never read stays on `?`.
+  shows a grey time estimated from your cast, until the first real reading replaces it. A dispel can
+  end it sooner. A single buff cast on a pet gives it no grey timer: Thorns on a pet Wildly has never
+  read leaves it on `?`.
   In Lower Blackrock Spire, Mor Grayhoof keeps buffs hidden between fights too, until the group
   leaves.
 - Out of combat with buffs still hidden, a row click that casts a single buff no longer stays on the
