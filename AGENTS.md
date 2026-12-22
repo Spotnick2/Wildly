@@ -371,6 +371,11 @@ Restocking, which came later, buys nothing on a Gift rank it can't confirm:
 Quillvine (22148) is TBC's rank 3 at level 70 and cannot exist at Forever's cap of 60; it is
 deliberately not listed, and an unrecognised rank shows no reagent rather than a guess.
 
+**None left (#116):** the recipe's `groupReagentCount` goes to the window as it is. Exactly 0 makes
+the left click cast Mark; `nil` (a rank that isn't confirmed the way restocking confirms it, no Gift,
+or Reagent Economy) changes nothing. `BAG_UPDATE` must call `ui:RefreshFooter()` directly, so a pull
+right after the last reagent inherits Mark.
+
 ### Appearance
 
 Wildly's orange border, header line, popover border and divider (`#ff7c0a` family) and its spec
@@ -579,6 +584,10 @@ game only if that fails too (#101).
 - On another class: no window, no chat line, no options page, and `/wildly` answers in one line.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: the right reagent for the known Gift rank, and its count.
+- No reagent left, in a group: the Mark row's left click casts Mark and its tooltip says why; buying
+  some brings Gift back; a pull right after the last one is spent leaves Mark on the button. With the
+  Reagent Economy perk (1225503) and no reagent, it still casts Gift: that the perk reads as a known
+  spell isn't measured.
 - Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is
   said once ("Restock: N more ... in your bags."), and the gold spent is the listed price of what was
   asked (auto-repair off, or it spends too); a second visit buys nothing; with Buffy loaded, Wildly

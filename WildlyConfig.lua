@@ -462,6 +462,8 @@ local function CastingRows(col, list, Relayout)
             .. "On: it casts only when someone is missing the buff or has under 10 minutes of it "
             .. "left; otherwise there's nothing to cast.\n"
             .. "Off: it recasts " .. group .. " whenever you click, for a reagent each time.\n"
+            .. "With none of the reagent in your bags, the left click casts " .. single
+            .. " if you've learned it, even when nobody needs it.\n"
             .. "This setting covers only the row's own left click. A left click on a member in the "
             .. "popover doesn't use it, so it can spend a reagent even when nobody needs the buff.",
     })
