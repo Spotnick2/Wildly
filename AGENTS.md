@@ -374,7 +374,8 @@ deliberately not listed, and an unrecognised rank shows no reagent rather than a
 **None left (#116):** the recipe's `groupReagentCount` goes to the window as it is. Exactly 0 makes
 the left click cast Mark; `nil` (a rank that isn't confirmed the way restocking confirms it, no Gift,
 or Reagent Economy) changes nothing. `BAG_UPDATE` must call `ui:RefreshFooter()` directly, so a pull
-right after the last reagent inherits Mark.
+right after the last reagent inherits Mark. The recipe picks which reagent to count in `C.refresh`
+(`SPELLS_CHANGED`), never while the window rebuilds: finding the Gift rank walks the spellbook.
 
 ### Appearance
 
