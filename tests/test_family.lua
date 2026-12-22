@@ -144,15 +144,18 @@ local cases = {
     { name = "another recipe interface", ns = { family = { API = 2, recipes = { DRUID = function() return {} end } } } },
     { name = "Family.lua without Druid.lua", ns = { family = { API = 1, recipes = {} } } },
     { name = "no Settings.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
-        ClassSheet = function() end, PlanRestock = function() end, AuraAction = function() end } } },
+        ClassSheet = function() end, PlanRestock = function() end, AuraAction = function() end, ReagentFree = function() end } } },
     { name = "no ClassSheet.lua", ns = { family = { API = 1, recipes = { DRUID = function() return {} end },
-        Settings = function() return {} end, PlanRestock = function() end, AuraAction = function() end } } },
+        Settings = function() return {} end, PlanRestock = function() end, AuraAction = function() end, ReagentFree = function() end } } },
     { name = "Family.lua without the restock planner", ns = { family = { API = 1,
         recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
-        ClassSheet = function() end, AuraAction = function() end } } },
+        ClassSheet = function() end, AuraAction = function() end, ReagentFree = function() end } } },
     { name = "Family.lua without the aura rule", ns = { family = { API = 1,
         recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
-        ClassSheet = function() end, PlanRestock = function() end } } },
+        ClassSheet = function() end, PlanRestock = function() end, ReagentFree = function() end } } },
+    { name = "Family.lua without the reagent perk's check", ns = { family = { API = 1,
+        recipes = { DRUID = function() return {} end }, Settings = function() return {} end,
+        ClassSheet = function() end, PlanRestock = function() end, AuraAction = function() end } } },
 }
 local realCreateFrame = CreateFrame
 for _, case in ipairs(cases) do
