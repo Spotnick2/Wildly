@@ -400,7 +400,7 @@ smoke check on 70959 (2026-11-18, #57) saw the Mark row cast, solo and out of co
 groups, the Thorns modes in game and persistence across a full exit were checked in neither. The last full re-measure (`/pprobe` in a fight, the full-exit
 SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
 working but keep the addon survivable if a later patch breaks it again: the library's
-`svLoadCheck` marker is what catches a regression. The shared stub at r50 still models 70338, so
+`svLoadCheck` marker is what catches a regression. The shared stub at r52 still models 70338, so
 `CLIENT` in `tests/test_config_seam.lua` stays 70338 until the pin moves to a library release
 that models a newer client.
 
@@ -574,6 +574,8 @@ game only if that fails too (#101).
 - Thorns: each mode, solo, party and raid; in a raid, "self" finds you as `raidN`; a main tank with
   a surname is found. Record what `UnitGroupRolesAssigned` and `GetRaidRosterInfo` actually return.
 - Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`.
+  Cast on someone while buffs are hidden: a grey timer, replaced by the first live reading. In Lower
+  Blackrock Spire after Mor Grayhoof, buffs stay hidden between fights too (LibGroupBuffs#155).
 - On another class: no window, no chat line, no options page, and `/wildly` answers in one line.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: the right reagent for the known Gift rank, and its count.

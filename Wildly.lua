@@ -214,6 +214,8 @@ local vis = Wildly.GB.Visibility({
 -- only: a refusal on a pet (Thorns on Everyone, pets tracked) isn't recorded. The
 -- library learns it from these events, so each one goes to it whole, from a
 -- frame of its own: the main handler below passes on only two arguments.
+-- The same events carry the player's own casts, which the grey timers count
+-- from while auras can't be read (r51, #114).
 -- It gets its events at a druid's login (RegisterGameplayEvents).
 local refusalFrame = CreateFrame("Frame")
 refusalFrame:SetScript("OnEvent", function(_, event, ...) ui:RefusalEvent(event, ...) end)
@@ -611,7 +613,9 @@ SlashCmdList["WILDLY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
-        DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now: never seen, or you cast it since")
+        DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now, with nothing to count from")
+        DEFAULT_CHAT_FRAME:AddMessage("  Grey timer = estimated from your own cast while buffs can't be read;"
+            .. " a dispel can end it sooner. A single buff cast on a pet gives it none")
         local buying = GetSetting(RESTOCK.enabledKey) == true
         Say("Vendor restocking: " .. (buying and "on" or "off"))
         if buying then
