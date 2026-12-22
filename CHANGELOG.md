@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### New
+- **Out of Wild Berries or Wild Thornroot, the left click casts Mark of the Wild** instead of a Gift
+  of the Wild the game refuses. The row's tooltip says why. That click casts even when nobody needs
+  the buff, with *Skip unnecessary group recasts* on too, and Gift is back as soon as you have the
+  reagent again. In combat the game keeps the spell the button held when the fight began, so running
+  out then changes nothing until it ends. Wildly keeps Gift when it can't tell which reagent your
+  rank uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game).
+
 ### Changed
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
   shows a grey time estimated from your cast, until the first real reading replaces it. A dispel can

@@ -39,6 +39,11 @@ uses it.
   when a set number of members need it, or never use it. **Skip unnecessary group recasts** makes
   it cast Gift only when someone is missing the buff or has under 10 minutes of it left. It covers
   only the row's own left click: a left click on a member in the popover can still spend a reagent.
+* **Out of the reagent, the left click casts Mark of the Wild** instead of a Gift the game refuses,
+  and the row's tooltip says why. It casts even when nobody needs the buff, with **Skip unnecessary
+  group recasts** on too. In combat the game keeps the spell the button held, so running out then
+  changes nothing until the fight ends. Wildly keeps Gift when it can't tell which reagent your rank
+  uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game yet).
 * **If you know Gift of the Wild but not Mark of the Wild,** any click that casts on that row or in its
   popover uses Gift, for a reagent: left or right, solo too, and whatever you choose for the left
   click.

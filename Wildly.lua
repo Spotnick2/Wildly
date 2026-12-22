@@ -162,6 +162,9 @@ local ui = Wildly.GB.UI({
         if Wildly_GroupMin then return Wildly_GroupMin() end
         return nil
     end,
+    -- With none of the Gift reagent left, that click casts Mark (LibGroupBuffs
+    -- r52, #116). The library reads it on RefreshFooter, from BAG_UPDATE below.
+    groupReagentCount = DRUID.groupReagentCount,
     getPos = function()
         if not WildlyDB then return nil, "WildlyDB was nil" end
         if not WildlyDB.pos then return nil, "WildlyDB.pos was nil" end
@@ -479,8 +482,13 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         -- What combat deferred - a close, a drag, a rebuild, a show.
         ui:OnCombatEnd()
+        -- A reagent spent or looted in the fight moves the left click now, not
+        -- in the rebuild queued above: a second pull may come first (#116).
+        if ui:IsVisible() then ui:RefreshFooter() end
 
     elseif event == "BAG_UPDATE" then
+        -- Here and now, not from a delayed callback: a fight that starts right
+        -- after the last reagent is spent inherits what this wires (#116).
         if ui:IsVisible() then ui:RefreshFooter() end
 
     elseif event == "MERCHANT_SHOW" then
@@ -593,6 +601,7 @@ SlashCmdList["WILDLY"] = function(msg)
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   Mark row: Gift of the Wild in a group"
                 .. (groupMin and (" when " .. groupMin .. " or more need it") or "")
                 .. ", otherwise the single buff")
+            DEFAULT_CHAT_FRAME:AddMessage("               Out of its reagent: the single buff, even when nobody needs it")
             DEFAULT_CHAT_FRAME:AddMessage("  Right-click  single buff: someone missing it first")
         else
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   single buff: someone missing it first")

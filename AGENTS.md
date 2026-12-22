@@ -199,7 +199,7 @@ then what the window needs for that key, `ns.ApplySetting`), `Stores` (Wildly's 
 the keys it saves, `STORED`: a key not in it gets no control), and the page's title, scope and icon.
 A new setting goes into `STORED` and into `DEFAULTS`, `CASTING` or `RESTOCK`; `tests/test_options.lua` holds
 them together. It refuses a recipe interface (`ns.family.API`) other than the one it
-was written for, or a missing settings file, restock planner or aura rule, says so once in chat, and
+was written for, or a missing settings file, restock planner, aura rule or `F.ReagentFree`, says so once in chat, and
 `WildlyConfig.lua` and `Wildly.lua` then stop at their first line, as they do for a missing library.
 `ns.auraAction` is Buffy's `F.AuraAction` for this host (#104): on `UNIT_AURA`, `Wildly.lua` asks the
 engine first, then refreshes only on `"refresh"`. The Druid recipe has no aura reopen, so `"latch"`
@@ -370,6 +370,14 @@ Restocking, which came later, buys nothing on a Gift rank it can't confirm:
 `API.GetSpellRank`: rank 1 **Wild Berries** (17021), rank 2 **Wild Thornroot** (17026). Wild
 Quillvine (22148) is TBC's rank 3 at level 70 and cannot exist at Forever's cap of 60; it is
 deliberately not listed, and an unrecognised rank shows no reagent rather than a guess.
+
+**None left (#116):** the recipe's `groupReagentCount` goes to the window as it is. Exactly 0 makes
+the left click cast Mark; `nil` (a rank that isn't confirmed the way restocking confirms it, no Gift,
+or Reagent Economy) changes nothing. `BAG_UPDATE` must call `ui:RefreshFooter()` directly, so a pull
+right after the last reagent inherits Mark, and so must `PLAYER_REGEN_ENABLED` right after
+`ui:OnCombatEnd()`, whose rebuild comes 0.2 s later: a second pull may come first.
+The recipe picks which reagent to count in `C.refresh` (`SPELLS_CHANGED`), never while the window
+rebuilds: finding the Gift rank walks the spellbook.
 
 ### Appearance
 
@@ -579,6 +587,10 @@ game only if that fails too (#101).
 - On another class: no window, no chat line, no options page, and `/wildly` answers in one line.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: the right reagent for the known Gift rank, and its count.
+- No reagent left, in a group: the Mark row's left click casts Mark and its tooltip says why; buying
+  some brings Gift back; a pull right after the last one is spent leaves Mark on the button. With the
+  Reagent Economy perk (1225503) and no reagent, it still casts Gift: that the perk reads as a known
+  spell isn't measured.
 - Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is
   said once ("Restock: N more ... in your bags."), and the gold spent is the listed price of what was
   asked (auto-repair off, or it spends too); a second visit buys nothing; with Buffy loaded, Wildly
