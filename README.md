@@ -44,9 +44,19 @@ uses it.
   group recasts** on too. In combat the game keeps the spell the button held, so running out then
   changes nothing until the fight ends. Wildly keeps Gift when it can't tell which reagent your rank
   uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game yet).
+* **Low-level players get a rank they can take.** Mark of the Wild and Thorns are cast at the highest
+  rank you know that lands on that player: up to 10 levels above theirs, the classic limit. When only
+  players too low for Gift of the Wild are missing the buff, the left click casts Mark on one within
+  range, without a reagent. With all of them out of range, it can still cast Gift and spend one, even
+  though everyone else has the buff, unless **Skip unnecessary group recasts** is on.
+* **Rebuff someone revived in combat.** When a player in a row's group dies and is revived during a
+  fight, the row's right click casts Mark of the Wild or Thorns on them, up to two clicks per revival.
+  With several players revived, each gets a first click before anyone gets a second, and the row's
+  tooltip names who is next. Hunters (Feign Death could look like a death) and pets are left out. Not
+  checked in game yet.
 * **If you know Gift of the Wild but not Mark of the Wild,** any click that casts on that row or in its
   popover uses Gift, for a reagent: left or right, solo too, and whatever you choose for the left
-  click.
+  click. A player too low for Gift then shows `LOW` and isn't counted as missing.
 * **Works before you have Gift of the Wild.** While you only know Mark of the Wild, both clicks
   on its row cast Mark of the Wild. Nothing is wired to a spell you do not have.
 * **Thorns where it belongs.** Choose who the Thorns row covers: the group's tanks (or you, if it
@@ -100,6 +110,10 @@ counting down from its last reading, or from your own cast since: that time is g
 nothing to count from shows `?`. A muted count or **MISS** comes from the last reading, or from a time
 that has run out since.
 
+**The number beside a row's icon** counts the members without the buff: red when they're alive, muted
+red when Wildly only remembers it from before combat, grey when they're dead, white when they're
+offline. A row where everybody is dead says `DEAD`.
+
 ---
 
 ## Installation
@@ -134,8 +148,8 @@ durations from live auras and keeps them until the game's Interface version chan
 client build. In the default Thorns
 mode, if no group member has a tank role or raid main-tank assignment, Wildly tracks Thorns on you.
 
-Vendor restocking, the choices for what the left click casts and the new options page have passed
-offline tests, but haven't been checked in game yet. Restocking spends your gold, so it's off until
+Vendor restocking, the choices for what the left click casts, the right click on a revived player and
+the new options page have passed offline tests, but haven't been checked in game yet. Restocking spends your gold, so it's off until
 you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
@@ -158,7 +172,7 @@ ends.
 
 If the game refuses Mark of the Wild or Thorns with "A more powerful spell is already active" out
 of combat, because something stronger is already on that member, and the refused cast was the rank
-the row casts (your highest; a macro's lower rank doesn't count), the row's clicks that cast the
+the row casts on them (a macro's other rank doesn't count), the row's clicks that cast the
 single buff skip them for up to 30 seconds. Once you know Mark, that's the right click, and the left
 click whenever it casts Mark: before you learn Gift of the Wild, solo, below the minimum you set, or
 with single buffs only. A click that casts Gift doesn't skip anyone. Entering combat, or a buff being

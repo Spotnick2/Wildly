@@ -31,10 +31,11 @@ if not chunk then
 end
 chunk()
 
--- A druid, at the level cap of this beta. The shared stub defaults to the
--- priest its first consumer needed; a unit no test describes takes this class
--- rather than that one.
-WoW.SetPlayerDefaults({ name = "Wildly Testcase", class = "DRUID", level = 20 })
+-- A druid of 60, the level cap. The shared stub defaults to the priest its
+-- first consumer needed; a unit no test describes takes this class and level
+-- rather than that one's. The level counts since LibGroupBuffs r54: Gift of the
+-- Wild doesn't land on a level 20 (#118).
+WoW.SetPlayerDefaults({ name = "Wildly Testcase", class = "DRUID", level = 60 })
 
 ------------------------------------------------------------
 -- Globals that legitimately start out nil
