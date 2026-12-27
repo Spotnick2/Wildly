@@ -45,7 +45,8 @@ uses it.
   changes nothing until the fight ends. Wildly keeps Gift when it can't tell which reagent your rank
   uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game yet).
 * **Low-level players get a rank they can take.** Mark of the Wild and Thorns are cast at the highest
-  rank you know that lands on that player: up to 10 levels above theirs, the classic limit. When only
+  rank you know that lands on that player: up to 10 levels above theirs, the classic limit. If the game
+  doesn't tell their level, it's your highest rank, and so is Gift of the Wild, always. When only
   players too low for Gift of the Wild are missing the buff, the left click casts Mark on one within
   range, without a reagent. With all of them out of range, it can still cast Gift and spend one, even
   though everyone else has the buff, unless **Skip unnecessary group recasts** is on.
@@ -105,10 +106,11 @@ Settings and window position persist between sessions.
 
 **Row colours:** green = everyone has it · yellow = some missing, or some can't be read right now ·
 red = nobody has it · grey = no member's buff can be read right now, or nobody is known to be missing
-it and some of the times are only estimated. The client hides aura data during combat, so Wildly keeps
-counting down from its last reading, or from your own cast since: that time is grey. A grey row with
-nothing to count from shows `?`. A muted count or **MISS** comes from the last reading, or from a time
-that has run out since.
+it and some of the times are only estimated, or everybody is dead or too low for any rank you know.
+The client hides aura data during combat, so Wildly keeps counting down from its last reading, or from
+your own cast since: that time is grey. A grey row with nothing to count from
+shows `?`. A muted count or **MISS** comes from the last reading, or from a time that has run out
+since.
 
 **The number beside a row's icon** counts the members without the buff: red when they're alive, muted
 red when Wildly only remembers it from before combat, grey when they're dead, white when they're
@@ -148,9 +150,13 @@ durations from live auras and keeps them until the game's Interface version chan
 client build. In the default Thorns
 mode, if no group member has a tank role or raid main-tank assignment, Wildly tracks Thorns on you.
 
-Vendor restocking, the choices for what the left click casts, the right click on a revived player and
-the new options page have passed offline tests, but haven't been checked in game yet. Restocking spends your gold, so it's off until
-you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
+Vendor restocking, the choices for what the left click casts, casting Mark when you're out of the
+reagent, the right click on a revived player and the options page have passed offline tests, but
+haven't been checked in game yet. Neither have a grey timer against the real one, the exact level limit
+for low-level players, or whether Gift of the Wild lands on somebody too low for its rank.
+
+Restocking spends your gold, so it's off until you turn it on. It buys nothing if
+Wildly can't confirm which rank of Gift of the Wild you know.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the

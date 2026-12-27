@@ -1,17 +1,25 @@
 # Wildly Changelog
 
-## Unreleased
+## v1.4.0 - 2026-12-27
 
-### New
+This release has passed offline tests, but Wildly itself hasn't been checked in game with it. Its
+engine, with the ranks for low-level players, was tried in game with Buffy, in groups of 2 and 5. Not
+checked in game with either: the right click on a player revived in combat, the left click once you're
+out of the reagent, a grey timer against the real one, the exact level limit, and Gift of the Wild cast
+on somebody too low for it.
+
+### Added
 - **Out of Wild Berries or Wild Thornroot, the left click casts Mark of the Wild** instead of a Gift
   of the Wild the game refuses. The row's tooltip says why. That click casts even when nobody needs
   the buff, with *Skip unnecessary group recasts* on too, and Gift is back as soon as you have the
   reagent again. In combat the game keeps the spell the button held when the fight began, so running
   out then changes nothing until it ends. Wildly keeps Gift when it can't tell which reagent your
-  rank uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game).
+  rank uses, when you haven't learned Mark, or with the Reagent Economy perk. *Not checked in
+  game yet.*
 - **Low-level players get a rank they can take.** Wildly used to cast your highest rank on everyone,
   and the game refused it with "Target is too low level". Now Mark of the Wild and Thorns are cast at
-  the highest rank you know that lands on that player: Mark rank 4 on a level 21. When only players
+  the highest rank you know that lands on that player: Mark rank 4 on a level 21. If the game doesn't
+  tell their level, it's your highest rank, as before, and Gift of the Wild always is. When only players
   too low for Gift of the Wild are missing the buff, the left click casts Mark on one within range,
   without a reagent; if that's so when a fight starts, it stays on that player until the fight ends.
   With all of them out of range, it can still cast Gift and spend a reagent, even though everyone else
