@@ -44,12 +44,14 @@ Wildly counts your Wild Berries or Wild Thornroot for the Gift rank you know, an
 when you open a vendor, up to a target you set (off by default, and left to Buffy while Buffy is
 loaded).
 
-**Out of the reagent**, the left click casts Mark of the Wild, if you know it, instead of a
-Gift the game refuses.
+**Out of the reagent**, the left click casts Mark of the Wild instead of a Gift the game refuses. That
+needs Mark learned, and Wildly sure of which reagent your Gift rank uses. With the Reagent Economy
+perk, it stays on Gift.
 
-**Low-level players** get the highest rank of Mark or Thorns they can take. When only players too low
-for Gift are missing the buff, the left click casts Mark on one within range, without a reagent. With
-all of them out of range, it can still cast Gift and spend one.
+**Low-level players** get the highest rank of Mark or Thorns they can take, when the game tells their
+level. Gift always goes out at your highest rank. When only players too low for Gift are missing the
+buff, the left click casts Mark on one within range, without a reagent. With all of them out of range,
+it can still cast Gift and spend one.
 
 **Someone revived in combat** can be rebuffed with the row's right click, up to two clicks per revival.
 Hunters and pets are left out.
@@ -61,16 +63,18 @@ yourself, everyone, or nobody. Everyone can include pets when **Include eligible
 
 ## What's new in 1.4.0
 
-- **Low-level players get a rank they can take**, instead of "Target is too low level".
+- **Lower ranks for low-level players:** Mark and Thorns, cast on one player, go out at a rank that
+  player can take, when the game tells their level.
 - **See who is dead:** the count is split by colour, and a row where everybody is dead says `DEAD`.
 - **Rebuff someone revived in combat** with a right click on their row.
-- **Out of Wild Berries or Wild Thornroot**, the left click casts Mark of the Wild.
+- **Out of Wild Berries or Wild Thornroot**, the left click casts Mark of the Wild, if you've learned
+  it and Wildly can confirm that's the reagent your Gift rank needs.
 - **A grey timer** after your own cast while the game hides buffs, instead of `?`.
 
 This release has passed offline tests. Not checked in game yet: the right click on a revived player,
 a grey timer against the real one, the exact level limit (Wildly uses the classic one, 10 levels above
-the player), whether Gift of the Wild lands on someone too low for it, casting Mark when you're out of the reagent,
-and, from 1.3.0, the left-click choices, the options page and vendor restocking.
+the player), whether Gift of the Wild lands on someone too low for it, casting Mark when you're out of
+the reagent, and, from 1.3.0, the left-click choices, the options page and vendor restocking.
 
 ## Getting started
 

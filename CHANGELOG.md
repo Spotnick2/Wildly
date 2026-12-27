@@ -18,7 +18,8 @@ on somebody too low for it.
   game yet.*
 - **Low-level players get a rank they can take.** Wildly used to cast your highest rank on everyone,
   and the game refused it with "Target is too low level". Now Mark of the Wild and Thorns are cast at
-  the highest rank you know that lands on that player: Mark rank 4 on a level 21. When only players
+  the highest rank you know that lands on that player: Mark rank 4 on a level 21. If the game doesn't
+  tell their level, it's your highest rank, as before, and Gift of the Wild always is. When only players
   too low for Gift of the Wild are missing the buff, the left click casts Mark on one within range,
   without a reagent; if that's so when a fight starts, it stays on that player until the fight ends.
   With all of them out of range, it can still cast Gift and spend a reagent, even though everyone else
