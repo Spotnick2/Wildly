@@ -593,7 +593,8 @@ game only if that fails too (#101).
   spell isn't measured.
 - A low-level member (#118): Mark and Thorns go out at a rank they can take, up to 10 levels above
   theirs (the classic rule, not measured to the level), and the left click casts Mark when only they
-  miss it. Whether Gift lands on somebody too low for its rank isn't measured.
+  miss it and one is in range. All of them out of range: Gift, for a reagent, or nothing with Skip on.
+  Whether Gift lands on somebody too low for its rank isn't measured.
 - Somebody dies and is revived in a fight (#118): grey number and `DEAD`, then the row's right click
   buffs them, up to twice, and goes back to its target from before the fight.
 - Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is

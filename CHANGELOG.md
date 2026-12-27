@@ -11,9 +11,11 @@
   rank uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game).
 - **Low-level players get a rank they can take.** Wildly used to cast your highest rank on everyone,
   and the game refused it with "Target is too low level". Now Mark of the Wild and Thorns are cast at
-  the highest rank you know that lands on that player: Mark rank 4 on a level 21. When only low-level
-  players are missing Mark, the left click casts it on one of them, without a reagent; if that's so
-  when a fight starts, it stays on that player until the fight ends. If you know Gift of the Wild but
+  the highest rank you know that lands on that player: Mark rank 4 on a level 21. When only players
+  too low for Gift of the Wild are missing the buff, the left click casts Mark on one within range,
+  without a reagent; if that's so when a fight starts, it stays on that player until the fight ends.
+  With all of them out of range, it can still cast Gift and spend a reagent, even though everyone else
+  has the buff, unless *Skip unnecessary group recasts* is on. If you know Gift of the Wild but
   not Mark, a player too low for Gift shows `LOW` and isn't counted as missing. The limit Wildly uses
   is the classic one, a rank up to 10 levels above the player.
 - **Rebuff someone revived in combat with a right click.** When a player in a row's group dies and

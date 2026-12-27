@@ -46,7 +46,9 @@ uses it.
   uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game yet).
 * **Low-level players get a rank they can take.** Mark of the Wild and Thorns are cast at the highest
   rank you know that lands on that player: up to 10 levels above theirs, the classic limit. When only
-  low-level players are missing Mark, the left click casts it on one of them, without a reagent.
+  players too low for Gift of the Wild are missing the buff, the left click casts Mark on one within
+  range, without a reagent. With all of them out of range, it can still cast Gift and spend one, even
+  though everyone else has the buff, unless **Skip unnecessary group recasts** is on.
 * **Rebuff someone revived in combat.** When a player in a row's group dies and is revived during a
   fight, the row's right click casts Mark of the Wild or Thorns on them, up to two clicks per revival.
   With several players revived, each gets a first click before anyone gets a second, and the row's

@@ -88,6 +88,20 @@ aims(row("thorns"), 2, 1075, "party1", "Thorns row, right click")
 H.eq(member("mark", "party1"):GetAttribute("spell2"), 5234, "the popover's right click: rank 4 too")
 H.eq(member("mark", "party2"):GetAttribute("spell2"), MARK, "and the highest on the mage of 60")
 
+-- Out of Mark's range, Sten doesn't hold Gift off: it spends a reagent, though
+-- everybody else has it (Codex on #119: the texts say so).
+WoW.range.party1 = false
+T.UpdateUI()
+H.eq(row("mark"):GetAttribute("spell1"), GIFT, "Sten out of range: Gift")
+H.check(row("mark"):GetAttribute("unit1") ~= "party1", "on somebody else")
+Wildly_SetConfig("buffDuration", true)
+T.UpdateUI()
+H.eq(row("mark"):GetAttribute("spell1"), nil, "with Skip on: nothing")
+WoW.range.party1 = true
+T.UpdateUI()
+aims(row("mark"), 1, 5234, "party1", "back in range, Skip on: Mark")
+Wildly_SetConfig("buffDuration", false)
+
 -- Somebody Gift can reach misses it as well.
 WoW.ClearAuras("party2")
 T.UpdateUI()
