@@ -105,8 +105,8 @@ Settings and window position persist between sessions.
 
 **Row colours:** green = everyone has it · yellow = some missing, or some can't be read right now ·
 red = nobody has it · grey = no member's buff can be read right now, or nobody is known to be missing
-it and some of the times are only estimated. The client hides aura data during combat, so Wildly keeps
-counting down from its last reading, or from your own cast since: that time is grey. A grey row with
+it and some of the times are only estimated, or everybody is dead or too low for any rank you know.
+The client hides aura data during combat, so Wildly keeps counting down from its last reading, or from your own cast since: that time is grey. A grey row with
 nothing to count from shows `?`. A muted count or **MISS** comes from the last reading, or from a time
 that has run out since.
 
@@ -148,9 +148,11 @@ durations from live auras and keeps them until the game's Interface version chan
 client build. In the default Thorns
 mode, if no group member has a tank role or raid main-tank assignment, Wildly tracks Thorns on you.
 
-Vendor restocking, the choices for what the left click casts, the right click on a revived player and
-the new options page have passed offline tests, but haven't been checked in game yet. Restocking spends your gold, so it's off until
-you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
+Vendor restocking, the choices for what the left click casts, casting Mark when you're out of the
+reagent, the right click on a revived player and the options page have passed offline tests, but
+haven't been checked in game yet. Neither has the exact level limit for low-level players, or whether
+Gift of the Wild lands on somebody too low for its rank. Restocking spends your gold, so it's off
+until you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the

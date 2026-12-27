@@ -16,10 +16,14 @@ of the Wild, Gift of the Wild and Thorns for your party or raid, and rebuffs wit
 
 Each buff has a row for every group, with how many are missing it and the lowest time left. Its
 colour is the coverage: green when everyone has it, red when nobody does, and yellow in between,
-which includes some members that can't be read right now. Grey with a `?` means none of them can:
-the game hides buff data in combat, so Wildly goes by what it last saw, and shows `?` when that no
-longer tells, such as after you cast a missing buff. Hover over a row to see each member
-and whether they're in range, and click any of them to buff just that person.
+which includes some members that can't be read right now. The number is split by colour: red for
+players who are alive, grey for dead, white for offline.
+
+The game hides buff data in combat, so Wildly goes by what it last saw. After your own cast it shows a
+**grey timer**, estimated from that cast, and `?` when it has nothing to count from.
+
+Hover over a row to see each member and whether they're in range, and click any of them to buff just
+that person.
 
 ## One click, no targeting
 
@@ -39,22 +43,33 @@ Wildly counts your Wild Berries or Wild Thornroot for the Gift rank you know, an
 when you open a vendor, up to a target you set (off by default, and left to Buffy while Buffy is
 loaded).
 
+**Out of the reagent**, the left click casts Mark of the Wild, if you know it, instead of a
+Gift the game refuses.
+
+**Low-level players** get the highest rank of Mark or Thorns they can take. When only players too low
+for Gift are missing the buff, the left click casts Mark on one within range, without a reagent. With
+all of them out of range, it can still cast Gift and spend one.
+
+**Someone revived in combat** can be rebuffed with the row's right click, up to two clicks per revival.
+Hunters and pets are left out.
+
 ## Thorns where it belongs
 
 Choose who the Thorns row covers: the group's tanks (or you, when there are none), tanks only,
 yourself, everyone, or nobody. Everyone can include pets when **Include eligible pets** is on.
 
-## What's new in 1.3.0
+## What's new in 1.4.0
 
-- **Choose when the left click casts Gift of the Wild:** always in a group, only when enough members
-  need it, or never. It can also skip a recast nobody needs.
-- **Vendor restocking** buys your Gift reagent up to a target you set. Off by default.
-- **A new options page**, laid out like Buffy's. Your settings are kept.
-- **Clearer in combat:** someone who was missing a buff shows `?` once you have cast it on them,
-  instead of staying marked as missing.
-- **Range marks now work** in the member list once you know Gift of the Wild.
+- **Low-level players get a rank they can take**, instead of "Target is too low level".
+- **See who is dead:** the count is split by colour, and a row where everybody is dead says `DEAD`.
+- **Rebuff someone revived in combat** with a right click on their row.
+- **Out of Wild Berries or Wild Thornroot**, the left click casts Mark of the Wild.
+- **A grey timer** after your own cast while the game hides buffs, instead of `?`.
 
-The new options and restocking have passed offline tests, but haven't been checked in game yet.
+This release has passed offline tests. Not checked in game yet: the right click on a revived player,
+the exact level limit (Wildly uses the classic one, 10 levels above the player), casting Mark when
+you're out of the reagent, and, from 1.3.0, the left-click choices, the options page and vendor
+restocking.
 
 ## Getting started
 
