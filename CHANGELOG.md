@@ -9,8 +9,25 @@
   reagent again. In combat the game keeps the spell the button held when the fight began, so running
   out then changes nothing until it ends. Wildly keeps Gift when it can't tell which reagent your
   rank uses, when you haven't learned Mark, or with the Reagent Economy perk (not checked in game).
+- **Low-level players get a rank they can take.** Wildly used to cast your highest rank on everyone,
+  and the game refused it with "Target is too low level". Now Mark of the Wild and Thorns are cast at
+  the highest rank you know that lands on that player: Mark rank 4 on a level 21. When only low-level
+  players are missing Mark, the left click casts it on one of them, without a reagent; if that's so
+  when a fight starts, it stays on that player until the fight ends. If you know Gift of the Wild but
+  not Mark, a player too low for Gift shows `LOW` and isn't counted as missing. The limit Wildly uses
+  is the classic one, a rank up to 10 levels above the player.
+- **Rebuff someone revived in combat with a right click.** When a player in a row's group dies and
+  comes back during the fight, the row's right click casts Mark of the Wild or Thorns on them, up to
+  two clicks per revival in case the first doesn't land. With several players revived, each gets a
+  first click before anyone gets a second. The row's tooltip names who is next. After that, the right
+  click goes back to the player set before the fight. Hunters are left out, since Feign Death could
+  look like a death, and so are pets. *Not checked in game yet.*
 
 ### Changed
+- **See who is dead and who needs a buff.** The number beside a row's icon is now split by colour:
+  red for alive and missing the buff, muted red when Wildly only remembers it from before, grey for
+  dead, white for offline. A row where everybody is dead says `DEAD`. In combat, the row's tooltip
+  says who is dead and who was revived.
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
   shows a grey time estimated from your cast, until the first real reading replaces it. A dispel can
   end it sooner. A single buff cast on a pet gives it no grey timer: Thorns on a pet Wildly has never
@@ -22,7 +39,7 @@
   one, though a shorter timer Wildly has really read still goes first. In combat a row keeps the
   target it had when the fight began, and a pet on `?` can still be picked again.
 - A member Wildly sees die while buffs are hidden counts as missing the buff.
-- Uses LibGroupBuffs-1.0 r52 (was r49).
+- Uses LibGroupBuffs-1.0 r55 (was r49).
 
 ## v1.3.0 - 2026-12-20
 

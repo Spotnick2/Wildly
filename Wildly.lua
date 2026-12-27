@@ -608,6 +608,10 @@ SlashCmdList["WILDLY"] = function(msg)
             DEFAULT_CHAT_FRAME:AddMessage("  Right-click  same ("
                 .. (MARK.hasGroup and "Single buffs only is on" or "no Gift of the Wild known yet") .. ")")
         end
+        DEFAULT_CHAT_FRAME:AddMessage("               In combat: the single buff on somebody revived in the fight,"
+            .. " up to two clicks each (not checked in game yet)")
+        DEFAULT_CHAT_FRAME:AddMessage("  Low-level players get the highest rank they can take")
+        DEFAULT_CHAT_FRAME:AddMessage("  Number = without the buff: red alive (muted: remembered) / grey dead / white offline")
         DEFAULT_CHAT_FRAME:AddMessage("  Mouseover    open per-member popover")
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")

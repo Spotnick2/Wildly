@@ -408,7 +408,7 @@ smoke check on 70959 (2026-11-18, #57) saw the Mark row cast, solo and out of co
 groups, the Thorns modes in game and persistence across a full exit were checked in neither. The last full re-measure (`/pprobe` in a fight, the full-exit
 SavedVariables check) was 70009, and Wildly itself has not been re-probed. So treat persistence as
 working but keep the addon survivable if a later patch breaks it again: the library's
-`svLoadCheck` marker is what catches a regression. The shared stub at r52 still models 70338, so
+`svLoadCheck` marker is what catches a regression. The shared stub at r55 still models 70338, so
 `CLIENT` in `tests/test_config_seam.lua` stays 70338 until the pin moves to a library release
 that models a newer client.
 
@@ -591,6 +591,11 @@ game only if that fails too (#101).
   some brings Gift back; a pull right after the last one is spent leaves Mark on the button. With the
   Reagent Economy perk (1225503) and no reagent, it still casts Gift: that the perk reads as a known
   spell isn't measured.
+- A low-level member (#118): Mark and Thorns go out at a rank they can take, up to 10 levels above
+  theirs (the classic rule, not measured to the level), and the left click casts Mark when only they
+  miss it. Whether Gift lands on somebody too low for its rank isn't measured.
+- Somebody dies and is revived in a fight (#118): grey number and `DEAD`, then the row's right click
+  buffs them, up to twice, and goes back to its target from before the fight.
 - Vendor restocking: a shortfall above the vendor's limit per purchase (20) arrives in full and is
   said once ("Restock: N more ... in your bags."), and the gold spent is the listed price of what was
   asked (auto-repair off, or it spends too); a second visit buys nothing; with Buffy loaded, Wildly
