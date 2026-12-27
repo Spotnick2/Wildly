@@ -3,9 +3,10 @@
 ## v1.4.0 - 2026-12-27
 
 This release has passed offline tests, but Wildly itself hasn't been checked in game with it. Its
-engine, with the ranks for low-level players, was tried in game with Buffy, in groups of 2 and 5. The
-right click on a player revived in combat, the exact level limit, and Gift of the Wild cast on
-somebody too low for it haven't been checked in game at all.
+engine, with the ranks for low-level players, was tried in game with Buffy, in groups of 2 and 5. Not
+checked in game with either: the right click on a player revived in combat, the left click once you're
+out of the reagent, a grey timer against the real one, the exact level limit, and Gift of the Wild cast
+on somebody too low for it.
 
 ### Added
 - **Out of Wild Berries or Wild Thornroot, the left click casts Mark of the Wild** instead of a Gift

@@ -16,8 +16,9 @@ of the Wild, Gift of the Wild and Thorns for your party or raid, and rebuffs wit
 
 Each buff has a row for every group, with how many are missing it and the lowest time left. Its
 colour is the coverage: green when everyone has it, red when nobody does, and yellow in between,
-which includes some members that can't be read right now. The number is split by colour: red for
-players who are alive, grey for dead, white for offline.
+which includes some members that can't be read right now. The number counts the players
+without the buff, split by colour: red for alive, muted red when Wildly only remembers it from before
+combat, grey for dead, white for offline.
 
 The game hides buff data in combat, so Wildly goes by what it last saw. After your own cast it shows a
 **grey timer**, estimated from that cast, and `?` when it has nothing to count from.
@@ -67,9 +68,9 @@ yourself, everyone, or nobody. Everyone can include pets when **Include eligible
 - **A grey timer** after your own cast while the game hides buffs, instead of `?`.
 
 This release has passed offline tests. Not checked in game yet: the right click on a revived player,
-the exact level limit (Wildly uses the classic one, 10 levels above the player), casting Mark when
-you're out of the reagent, and, from 1.3.0, the left-click choices, the options page and vendor
-restocking.
+a grey timer against the real one, the exact level limit (Wildly uses the classic one, 10 levels above
+the player), whether Gift of the Wild lands on someone too low for it, casting Mark when you're out of the reagent,
+and, from 1.3.0, the left-click choices, the options page and vendor restocking.
 
 ## Getting started
 

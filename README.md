@@ -150,8 +150,8 @@ mode, if no group member has a tank role or raid main-tank assignment, Wildly tr
 
 Vendor restocking, the choices for what the left click casts, casting Mark when you're out of the
 reagent, the right click on a revived player and the options page have passed offline tests, but
-haven't been checked in game yet. Neither has the exact level limit for low-level players, or whether
-Gift of the Wild lands on somebody too low for its rank. Restocking spends your gold, so it's off
+haven't been checked in game yet. Neither have a grey timer against the real one, the exact level limit
+for low-level players, or whether Gift of the Wild lands on somebody too low for its rank. Restocking spends your gold, so it's off
 until you turn it on. It buys nothing if Wildly can't confirm which rank of Gift of the Wild you know.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
